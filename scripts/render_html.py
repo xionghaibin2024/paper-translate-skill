@@ -2196,6 +2196,32 @@ mark.pts-ann {
   text-underline-offset: 3px;
 }
 
+.pts-ann.ann-has-note {
+  border-bottom: 1.5px dashed var(--accent);
+}
+
+sup.ann-note-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  vertical-align: super;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none !important;
+}
+
+sup.ann-note-chip:hover {
+  filter: brightness(1.1);
+}
+
 .math-inline.pts-ann, .math-display.pts-ann {
   border-radius: 4px;
   cursor: pointer;
@@ -2214,8 +2240,10 @@ mark.pts-ann {
   position: fixed;
   z-index: 260;
   display: none;
-  align-items: center;
-  gap: 5px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  max-width: min(360px, 92vw);
   padding: 6px 8px;
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -2225,7 +2253,102 @@ mark.pts-ann {
 }
 
 .ann-popover.open {
+  display: flex;
+}
+
+.ann-pop-row {
   display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ann-pop-note-preview {
+  display: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 5px 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 76px;
+  overflow-y: auto;
+}
+
+.ann-popover.has-note-preview:not(.note-editing) .ann-pop-note-preview {
+  display: block;
+}
+
+.ann-note-editor {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.ann-popover.note-editing .ann-note-editor {
+  display: flex;
+}
+
+.ann-note-input {
+  width: 100%;
+  min-width: 260px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.ann-note-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ann-note-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ann-tooltip {
+  position: fixed;
+  z-index: 270;
+  display: none;
+  max-width: 320px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  pointer-events: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ann-tooltip.open {
+  display: block;
+}
+
+.ann-tooltip-head {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+  font-size: 11.5px;
 }
 
 .ann-swatch {
@@ -2414,6 +2537,49 @@ body.ann-open .ann-drawer {
   word-break: break-word;
 }
 
+.ann-item-note {
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ann-note-badge {
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ann-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ann-item-edit {
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--ink);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ann-item-edit:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .ann-item-del {
   border: 0;
   background: transparent;
@@ -2447,10 +2613,10 @@ body.ann-open .ann-drawer {
 
 /* Print / PDF */
 @media print {
-  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, #btn-ann, .lightbox, .btn-toggle-left {
+  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, .ann-tooltip, #btn-ann, .lightbox, .btn-toggle-left {
     display: none !important;
   }
-  .pts-ann {
+  .pts-ann, sup.ann-note-chip {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -2962,7 +3128,8 @@ JS_TEMPLATE = r"""
     autoPopup: safeStorageGet(ANN_POPUP_KEY) !== "0",
     pendingSel: null,
     activeMarkId: null,
-    lastAppliedId: null
+    lastAppliedId: null,
+    noteEditingId: null
   };
 
   function makeAnnId() {
@@ -2978,12 +3145,23 @@ JS_TEMPLATE = r"""
       el.classList.contains("refs-head") ||
       el.classList.contains("refs-passthrough-head") ||
       el.classList.contains("empty-note") ||
-      el.classList.contains("broken-img-hint")
+      el.classList.contains("broken-img-hint") ||
+      el.classList.contains("ann-note-chip")
     ) {
       return true;
     }
     if (el.tagName === "BUTTON" && el.closest("figcaption")) return true;
     return false;
+  }
+
+  function getMathReadableText(el) {
+    var ann = el && el.querySelector ? el.querySelector('annotation[encoding="application/x-tex"]') : null;
+    if (ann && ann.textContent) {
+      var tex = ann.textContent.trim();
+      return el.classList.contains("math-display") ? "$$" + tex + "$$" : "$" + tex + "$";
+    }
+    var raw = (el && el.textContent ? el.textContent : "").replace(/\s+/g, " ").trim();
+    return raw || "[公式]";
   }
 
   function collectScopeUnits(scopeEl) {
@@ -3015,20 +3193,69 @@ JS_TEMPLATE = r"""
     return { units: units, totalLen: offset };
   }
 
-  function buildQuoteFromUnits(units, start, end) {
+  function buildQuoteFromUnits(units, start, end, maxLen) {
+    var limit = maxLen || 260;
     var parts = [];
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
       if (u.end <= start || u.start >= end) continue;
       if (u.type === "math") {
-        parts.push("[公式]");
+        parts.push(getMathReadableText(u.el));
       } else {
         var s = Math.max(0, start - u.start);
         var e = Math.min(u.end - u.start, end - u.start);
         parts.push((u.node.nodeValue || "").slice(s, e));
       }
     }
-    return parts.join("").replace(/\s+/g, " ").trim().slice(0, 180);
+    return parts.join("").replace(/\s+/g, " ").trim().slice(0, limit);
+  }
+
+  function buildContextFromUnits(units, totalLen, start, end, padChars) {
+    var pad = padChars || 45;
+    var bStart = Math.max(0, start - pad);
+    var aEnd = Math.min(totalLen, end + pad);
+    var before = start > bStart ? buildQuoteFromUnits(units, bStart, start, 120) : "";
+    var mid = buildQuoteFromUnits(units, start, end, 320);
+    var after = aEnd > end ? buildQuoteFromUnits(units, end, aEnd, 120) : "";
+    return (bStart > 0 ? "……" : "") + before + "【" + mid + "】" + after + (aEnd < totalLen ? "……" : "");
+  }
+
+  function findNearestSectionHeading(scopeEl, startOffset) {
+    if (!scopeEl) return "";
+    var headings = scopeEl.querySelectorAll("h1, h2, h3, h4");
+    var info = collectScopeUnits(scopeEl);
+    var found = "";
+    for (var i = 0; i < headings.length; i++) {
+      var h = headings[i];
+      var hOffset = 0;
+      for (var j = 0; j < info.units.length; j++) {
+        var tgt = info.units[j].node || info.units[j].el;
+        if (h.contains(tgt)) {
+          hOffset = info.units[j].start;
+          break;
+        }
+      }
+      if (hOffset <= startOffset) {
+        found = (h.textContent || "").replace(/\s+/g, " ").trim();
+      }
+    }
+    if (found) return found;
+
+    var curPage = parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10);
+    var side = scopeEl.getAttribute("data-ann-side") || "cn";
+    var allScopes = document.querySelectorAll('[data-ann-scope][data-ann-side="' + side + '"]');
+    var lastPrev = "";
+    for (var k = 0; k < allScopes.length; k++) {
+      var sc = allScopes[k];
+      if (sc === scopeEl) break;
+      var scPage = parseInt(sc.getAttribute("data-ann-page") || "0", 10);
+      if (curPage > 0 && scPage > curPage) break;
+      var hs = sc.querySelectorAll("h1, h2, h3, h4");
+      if (hs.length) {
+        lastPrev = (hs[hs.length - 1].textContent || "").replace(/\s+/g, " ").trim();
+      }
+    }
+    return lastPrev;
   }
 
   function findMathUnitAncestor(units, node, scopeEl) {
@@ -3097,7 +3324,27 @@ JS_TEMPLATE = r"""
     return { start: start, end: end, quote: quote };
   }
 
+  function getNotedOrderMap() {
+    var noted = annState.annotations.filter(function (a) {
+      return !!(a.note && a.note.trim());
+    }).slice().sort(function (a, b) {
+      if (a.page !== b.page) return a.page - b.page;
+      if (a.side !== b.side) return a.side === "en" ? -1 : 1;
+      if (a.start !== b.start) return a.start - b.start;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
+    var map = {};
+    for (var i = 0; i < noted.length; i++) {
+      map[noted[i].id] = i + 1;
+    }
+    return map;
+  }
+
   function unwrapScopeMarks(scopeEl) {
+    var chips = scopeEl.querySelectorAll("sup.ann-note-chip");
+    for (var c = 0; c < chips.length; c++) {
+      if (chips[c].parentNode) chips[c].parentNode.removeChild(chips[c]);
+    }
     var marks = scopeEl.querySelectorAll("mark.pts-ann");
     for (var i = 0; i < marks.length; i++) {
       var mk = marks[i];
@@ -3111,14 +3358,15 @@ JS_TEMPLATE = r"""
     var mathEls = scopeEl.querySelectorAll(".math-inline.pts-ann, .math-display.pts-ann");
     for (var j = 0; j < mathEls.length; j++) {
       var mel = mathEls[j];
-      mel.classList.remove("pts-ann", "ann-bold", "ann-underline", "ann-pulse");
-      ANN_COLORS.forEach(function (c) { mel.classList.remove("ann-bg-" + c); });
+      mel.classList.remove("pts-ann", "ann-bold", "ann-underline", "ann-has-note", "ann-pulse");
+      ANN_COLORS.forEach(function (col) { mel.classList.remove("ann-bg-" + col); });
       mel.removeAttribute("data-ann-id");
+      mel.removeAttribute("data-ann-ids");
     }
     scopeEl.normalize();
   }
 
-  function renderScopeAnnotations(scopeEl) {
+  function renderScopeAnnotations(scopeEl, noteMap) {
     if (!scopeEl) return;
     var scopeId = scopeEl.getAttribute("data-ann-scope") || "";
     unwrapScopeMarks(scopeEl);
@@ -3158,18 +3406,24 @@ JS_TEMPLATE = r"""
       var color = "";
       var bold = false;
       var underline = false;
+      var hasNote = false;
+      var ids = [];
       for (var n = 0; n < active.length; n++) {
         if (active[n].color) color = active[n].color;
         if (active[n].bold) bold = true;
         if (active[n].underline) underline = true;
+        if (active[n].note && active[n].note.trim()) hasNote = true;
+        ids.push(active[n].id);
       }
-      if (!color && !bold && !underline) continue;
+      if (!color && !bold && !underline && !hasNote) continue;
       segments.push({
         start: segStart,
         end: segEnd,
         color: color,
         bold: bold,
         underline: underline,
+        hasNote: hasNote,
+        ids: ids,
         topId: active[active.length - 1].id
       });
     }
@@ -3180,7 +3434,9 @@ JS_TEMPLATE = r"""
       if (seg.color) el.classList.add("ann-bg-" + seg.color);
       if (seg.bold) el.classList.add("ann-bold");
       if (seg.underline) el.classList.add("ann-underline");
+      if (seg.hasNote) el.classList.add("ann-has-note");
       el.setAttribute("data-ann-id", seg.topId);
+      el.setAttribute("data-ann-ids", seg.ids.join(","));
     }
 
     for (var uIdx = 0; uIdx < info.units.length; uIdx++) {
@@ -3218,6 +3474,33 @@ JS_TEMPLATE = r"""
         u.node.parentNode.replaceChild(frag, u.node);
       }
     }
+
+    var nMap = noteMap || getNotedOrderMap();
+    var allMarks = scopeEl.querySelectorAll(".pts-ann");
+    var notedInScope = list.filter(function (a) { return !!nMap[a.id]; }).sort(function (a, b) {
+      return a.end - b.end;
+    });
+    notedInScope.forEach(function (a) {
+      var lastEl = null;
+      for (var mi = 0; mi < allMarks.length; mi++) {
+        var idsAttr = allMarks[mi].getAttribute("data-ann-ids") || "";
+        if (idsAttr.split(",").indexOf(a.id) !== -1) {
+          lastEl = allMarks[mi];
+        }
+      }
+      if (!lastEl || !lastEl.parentNode) return;
+      var chip = document.createElement("sup");
+      chip.className = "ann-note-chip";
+      chip.setAttribute("data-ann-id", a.id);
+      chip.setAttribute("data-note-num", String(nMap[a.id]));
+      chip.title = "点击查看/编辑批注 #" + nMap[a.id];
+      chip.textContent = "💬" + nMap[a.id];
+      if (lastEl.classList.contains("math-display")) {
+        lastEl.appendChild(chip);
+      } else {
+        lastEl.parentNode.insertBefore(chip, lastEl.nextSibling);
+      }
+    });
   }
 
   function restoreLogicalSelection(scopeEl, start, end) {
@@ -3295,13 +3578,20 @@ JS_TEMPLATE = r"""
   }
 
   function renderAllAnnotations() {
+    var noteMap = getNotedOrderMap();
     document.querySelectorAll("[data-ann-scope]").forEach(function (el) {
-      renderScopeAnnotations(el);
+      renderScopeAnnotations(el, noteMap);
     });
     renderAnnotationDrawer();
   }
 
   var popoverEl = document.getElementById("ann-popover");
+  var popNotePreviewEl = document.getElementById("ann-pop-note-preview");
+  var noteInputEl = document.getElementById("ann-note-input");
+  var noteSaveBtn = document.getElementById("btn-ann-note-save");
+  var noteCancelBtn = document.getElementById("btn-ann-note-cancel");
+  var noteDelBtn = document.getElementById("btn-ann-note-del");
+  var tooltipEl = document.getElementById("ann-tooltip");
   var annCountEl = document.getElementById("ann-count");
   var annListEl = document.getElementById("ann-list");
   var annDrawerToggle = document.getElementById("btn-ann");
@@ -3335,15 +3625,22 @@ JS_TEMPLATE = r"""
     });
     var bBtn = popoverEl.querySelector('[data-ann-toggle="bold"]');
     var uBtn = popoverEl.querySelector('[data-ann-toggle="underline"]');
+    var nBtn = popoverEl.querySelector('[data-ann-action="note"]');
     if (bBtn) bBtn.classList.toggle("active", !!(ann && ann.bold));
     if (uBtn) uBtn.classList.toggle("active", !!(ann && ann.underline));
+    var hasNote = !!(ann && ann.note && ann.note.trim());
+    if (nBtn) nBtn.classList.toggle("active", hasNote || !!annState.noteEditingId);
+    if (popNotePreviewEl) {
+      popNotePreviewEl.textContent = hasNote ? ann.note.trim() : "";
+      popoverEl.classList.toggle("has-note-preview", hasNote);
+    }
   }
 
   function positionPopover(rect) {
     if (!popoverEl || !rect) return;
     popoverEl.classList.add("open");
-    var popW = popoverEl.offsetWidth || 260;
-    var popH = popoverEl.offsetHeight || 38;
+    var popW = popoverEl.offsetWidth || 280;
+    var popH = popoverEl.offsetHeight || 42;
     var left = rect.left + (rect.width - popW) / 2;
     left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
     var top = rect.top - popH - 10;
@@ -3354,11 +3651,24 @@ JS_TEMPLATE = r"""
     popoverEl.style.top = Math.round(top) + "px";
   }
 
+  function closeNoteEditor() {
+    annState.noteEditingId = null;
+    if (popoverEl) popoverEl.classList.remove("note-editing");
+    var cur = annState.activeMarkId ? findAnnById(annState.activeMarkId) : null;
+    updatePopoverButtons(cur);
+  }
+
   function hidePopover() {
-    if (popoverEl) popoverEl.classList.remove("open");
+    annState.noteEditingId = null;
+    if (popoverEl) popoverEl.classList.remove("open", "note-editing", "has-note-preview");
+    if (popNotePreviewEl) popNotePreviewEl.textContent = "";
     annState.pendingSel = null;
     annState.activeMarkId = null;
     updatePopoverButtons(null);
+  }
+
+  function hideTooltip() {
+    if (tooltipEl) tooltipEl.classList.remove("open");
   }
 
   function findAnnById(id) {
@@ -3368,14 +3678,50 @@ JS_TEMPLATE = r"""
     return null;
   }
 
+  function openNoteEditor(annId, anchorRect) {
+    var ann = findAnnById(annId);
+    if (!ann || !popoverEl || !noteInputEl) return;
+    hideTooltip();
+    annState.pendingSel = null;
+    annState.activeMarkId = ann.id;
+    annState.noteEditingId = ann.id;
+    noteInputEl.value = ann.note || "";
+    if (noteDelBtn) {
+      noteDelBtn.style.display = ann.note && ann.note.trim() ? "" : "none";
+    }
+    popoverEl.classList.add("note-editing");
+    updatePopoverButtons(ann);
+
+    var rect = anchorRect;
+    if (!rect) {
+      var scopeEl = document.querySelector('[data-ann-scope="' + ann.scope + '"]');
+      var markEl = scopeEl ? scopeEl.querySelector('[data-ann-id="' + ann.id + '"]') : null;
+      if (!markEl && scopeEl) {
+        var allM = scopeEl.querySelectorAll(".pts-ann");
+        for (var i = 0; i < allM.length; i++) {
+          var ids = (allM[i].getAttribute("data-ann-ids") || "").split(",");
+          if (ids.indexOf(ann.id) !== -1) { markEl = allM[i]; break; }
+        }
+      }
+      if (markEl) rect = markEl.getBoundingClientRect();
+    }
+    if (rect) positionPopover(rect);
+    else popoverEl.classList.add("open");
+    setTimeout(function () {
+      try {
+        noteInputEl.focus();
+        var len = noteInputEl.value.length;
+        noteInputEl.setSelectionRange(len, len);
+      } catch (e) {}
+    }, 0);
+  }
+
   function removeAnnById(id) {
     var removed = findAnnById(id);
     if (!removed) return;
     annState.annotations = annState.annotations.filter(function (a) { return a.id !== id; });
     persistAnnotations();
-    var scopeEl = document.querySelector('[data-ann-scope="' + removed.scope + '"]');
-    if (scopeEl) renderScopeAnnotations(scopeEl);
-    renderAnnotationDrawer();
+    renderAllAnnotations();
   }
 
   function clearRangeInScope(scope, start, end) {
@@ -3392,7 +3738,8 @@ JS_TEMPLATE = r"""
       if (a.start < start) {
         var leftCopy = Object.assign({}, a, {
           end: start,
-          quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, a.start, start) : a.quote
+          quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, a.start, start) : a.quote,
+          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, a.start, start) : (a.context || "")
         });
         nextList.push(leftCopy);
       }
@@ -3400,7 +3747,8 @@ JS_TEMPLATE = r"""
         var rightCopy = Object.assign({}, a, {
           id: makeAnnId(),
           start: end,
-          quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, end, a.end) : a.quote
+          quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, end, a.end) : a.quote,
+          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, end, a.end) : (a.context || "")
         });
         nextList.push(rightCopy);
       }
@@ -3408,8 +3756,7 @@ JS_TEMPLATE = r"""
     if (changed) {
       annState.annotations = nextList;
       persistAnnotations();
-      if (scopeEl) renderScopeAnnotations(scopeEl);
-      renderAnnotationDrawer();
+      renderAllAnnotations();
     }
   }
 
@@ -3425,11 +3772,15 @@ JS_TEMPLATE = r"""
     var color = ANN_COLORS.indexOf(opts.color || "") !== -1 ? opts.color : "";
     var bold = !!opts.bold;
     var underline = !!opts.underline;
-    if (!color && !bold && !underline) return null;
+    var note = typeof opts.note === "string" ? opts.note.trim() : "";
+    if (!color && !bold && !underline && !note) return null;
 
     var pageVal = parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10);
     var sideVal = scopeEl.getAttribute("data-ann-side") || "cn";
     var quote = (opts.quote || "").trim() || buildQuoteFromUnits(info.units, start, end);
+    var context = (opts.context || "").trim() || buildContextFromUnits(info.units, info.totalLen, start, end);
+    var section = (opts.section || "").trim() || findNearestSectionHeading(scopeEl, start);
+    var now = Date.now();
     var item = {
       id: makeAnnId(),
       scope: scopeId,
@@ -3440,19 +3791,119 @@ JS_TEMPLATE = r"""
       color: color,
       bold: bold,
       underline: underline,
+      note: note,
+      section: section,
+      context: context,
       quote: quote,
-      createdAt: Date.now()
+      createdAt: now,
+      updatedAt: now
     };
     annState.annotations.push(item);
     annState.lastAppliedId = item.id;
     persistAnnotations();
-    renderScopeAnnotations(scopeEl);
+    renderAllAnnotations();
     if (interactive) restoreLogicalSelection(scopeEl, start, end);
-    renderAnnotationDrawer();
     return item;
   }
 
+  function setAnnotationNote(id, noteText) {
+    var ann = findAnnById(id);
+    if (!ann) return null;
+    var clean = typeof noteText === "string" ? noteText.trim() : "";
+    ann.note = clean;
+    ann.updatedAt = Date.now();
+    if (!ann.color && !ann.bold && !ann.underline && !ann.note) {
+      removeAnnById(ann.id);
+      return null;
+    }
+    persistAnnotations();
+    renderAllAnnotations();
+    return ann;
+  }
+
+  function saveNoteFromEditor() {
+    if (!annState.noteEditingId || !noteInputEl) return;
+    var id = annState.noteEditingId;
+    var res = setAnnotationNote(id, noteInputEl.value);
+    if (!res) {
+      hidePopover();
+      return;
+    }
+    closeNoteEditor();
+    hidePopover();
+  }
+
+  if (noteSaveBtn) {
+    noteSaveBtn.addEventListener("click", function () { saveNoteFromEditor(); });
+  }
+  if (noteCancelBtn) {
+    noteCancelBtn.addEventListener("click", function () {
+      var cur = annState.noteEditingId ? findAnnById(annState.noteEditingId) : null;
+      if (cur && !cur.color && !cur.bold && !cur.underline && !(cur.note && cur.note.trim())) {
+        removeAnnById(cur.id);
+        hidePopover();
+      } else {
+        closeNoteEditor();
+      }
+    });
+  }
+  if (noteDelBtn) {
+    noteDelBtn.addEventListener("click", function () {
+      if (!annState.noteEditingId) return;
+      var res = setAnnotationNote(annState.noteEditingId, "");
+      if (!res) hidePopover();
+      else closeNoteEditor();
+    });
+  }
+  if (noteInputEl) {
+    noteInputEl.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        saveNoteFromEditor();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        if (noteCancelBtn) noteCancelBtn.click();
+      }
+    });
+  }
+
   function handlePopoverAction(kind, val) {
+    if (kind === "note") {
+      if (annState.activeMarkId) {
+        if (annState.noteEditingId === annState.activeMarkId) {
+          closeNoteEditor();
+        } else {
+          openNoteEditor(annState.activeMarkId, popoverEl.getBoundingClientRect());
+        }
+        return;
+      }
+      var selForNote = annState.pendingSel;
+      if (!selForNote) return;
+      var rectNote = null;
+      try {
+        var sNow = window.getSelection ? window.getSelection() : null;
+        if (sNow && sNow.rangeCount) rectNote = sNow.getRangeAt(0).getBoundingClientRect();
+      } catch (e) {}
+      var lastNoteTarget = annState.lastAppliedId ? findAnnById(annState.lastAppliedId) : null;
+      if (lastNoteTarget && lastNoteTarget.scope === selForNote.scope && lastNoteTarget.start === selForNote.start && lastNoteTarget.end === selForNote.end) {
+        openNoteEditor(lastNoteTarget.id, rectNote);
+        return;
+      }
+      var createdForNote = applyAnnotationRange({
+        scope: selForNote.scope,
+        start: selForNote.start,
+        end: selForNote.end,
+        quote: selForNote.quote,
+        color: "yellow",
+        bold: false,
+        underline: false
+      }, false);
+      if (createdForNote) {
+        openNoteEditor(createdForNote.id, rectNote);
+      }
+      return;
+    }
+
     if (annState.activeMarkId) {
       var cur = findAnnById(annState.activeMarkId);
       if (!cur) { hidePopover(); return; }
@@ -3468,15 +3919,14 @@ JS_TEMPLATE = r"""
       } else if (kind === "toggle" && val === "underline") {
         cur.underline = !cur.underline;
       }
-      if (!cur.color && !cur.bold && !cur.underline) {
+      cur.updatedAt = Date.now();
+      if (!cur.color && !cur.bold && !cur.underline && !(cur.note && cur.note.trim())) {
         removeAnnById(cur.id);
         hidePopover();
         return;
       }
       persistAnnotations();
-      var scEl = document.querySelector('[data-ann-scope="' + cur.scope + '"]');
-      if (scEl) renderScopeAnnotations(scEl);
-      renderAnnotationDrawer();
+      renderAllAnnotations();
       updatePopoverButtons(cur);
       return;
     }
@@ -3498,18 +3948,16 @@ JS_TEMPLATE = r"""
       if (kind === "color") last.color = last.color === val ? "" : val;
       else if (kind === "toggle" && val === "bold") last.bold = !last.bold;
       else if (kind === "toggle" && val === "underline") last.underline = !last.underline;
-      if (!last.color && !last.bold && !last.underline) {
+      last.updatedAt = Date.now();
+      if (!last.color && !last.bold && !last.underline && !(last.note && last.note.trim())) {
         removeAnnById(last.id);
         annState.lastAppliedId = null;
         updatePopoverButtons(null);
       } else {
         persistAnnotations();
+        renderAllAnnotations();
         var scUpd = document.querySelector('[data-ann-scope="' + last.scope + '"]');
-        if (scUpd) {
-          renderScopeAnnotations(scUpd);
-          restoreLogicalSelection(scUpd, last.start, last.end);
-        }
-        renderAnnotationDrawer();
+        if (scUpd) restoreLogicalSelection(scUpd, last.start, last.end);
         updatePopoverButtons(last);
       }
       return;
@@ -3529,6 +3977,7 @@ JS_TEMPLATE = r"""
 
   if (popoverEl) {
     popoverEl.addEventListener("mousedown", function (e) {
+      if (e.target && e.target.closest && e.target.closest(".ann-note-editor, textarea, input")) return;
       e.preventDefault();
     });
     popoverEl.addEventListener("click", function (e) {
@@ -3539,12 +3988,13 @@ JS_TEMPLATE = r"""
       var act = btn.getAttribute("data-ann-action");
       if (col) handlePopoverAction("color", col);
       else if (tog) handlePopoverAction("toggle", tog);
-      else if (act === "clear") handlePopoverAction("clear", "");
+      else if (act === "note" || act === "clear") handlePopoverAction(act, "");
     });
   }
 
   function inspectSelectionForPopover() {
     if (!annState.autoPopup || !window.getSelection) return;
+    if (popoverEl && document.activeElement && popoverEl.contains(document.activeElement)) return;
     var sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
     var range = sel.getRangeAt(0);
@@ -3565,6 +4015,8 @@ JS_TEMPLATE = r"""
     if (!rect || (rect.width === 0 && rect.height === 0)) return;
 
     annState.activeMarkId = null;
+    annState.noteEditingId = null;
+    if (popoverEl) popoverEl.classList.remove("note-editing");
     annState.pendingSel = {
       scope: scopeEl.getAttribute("data-ann-scope"),
       start: offsets.start,
@@ -3586,6 +4038,7 @@ JS_TEMPLATE = r"""
   });
 
   document.addEventListener("keyup", function (e) {
+    if (popoverEl && popoverEl.contains(e.target)) return;
     if (e.shiftKey || e.key.indexOf("Arrow") === 0) {
       setTimeout(inspectSelectionForPopover, 10);
     }
@@ -3593,12 +4046,20 @@ JS_TEMPLATE = r"""
 
   document.addEventListener("mousedown", function (e) {
     if (popoverEl && popoverEl.contains(e.target)) return;
-    var mk = e.target.closest ? e.target.closest(".pts-ann") : null;
+    var mk = e.target.closest ? e.target.closest(".pts-ann, sup.ann-note-chip") : null;
     if (!mk) hidePopover();
   });
 
   document.addEventListener("click", function (e) {
     if (popoverEl && popoverEl.contains(e.target)) return;
+    var chip = e.target.closest ? e.target.closest("sup.ann-note-chip") : null;
+    if (chip) {
+      var chipId = chip.getAttribute("data-ann-id");
+      if (chipId && findAnnById(chipId)) {
+        openNoteEditor(chipId, chip.getBoundingClientRect());
+      }
+      return;
+    }
     var sel = window.getSelection ? window.getSelection() : null;
     if (sel && !sel.isCollapsed) return;
     var mk = e.target.closest ? e.target.closest(".pts-ann") : null;
@@ -3608,11 +4069,58 @@ JS_TEMPLATE = r"""
     if (!ann) return;
     annState.pendingSel = null;
     annState.activeMarkId = ann.id;
+    annState.noteEditingId = null;
+    if (popoverEl) popoverEl.classList.remove("note-editing");
     updatePopoverButtons(ann);
     positionPopover(mk.getBoundingClientRect());
   });
 
-  function jumpToAnnotation(ann) {
+  document.addEventListener("mouseover", function (e) {
+    if (!tooltipEl || (popoverEl && popoverEl.classList.contains("open"))) return;
+    var target = e.target.closest ? e.target.closest("sup.ann-note-chip, .pts-ann.ann-has-note") : null;
+    if (!target) return;
+    var ann = null;
+    var directId = target.getAttribute("data-ann-id");
+    if (target.classList.contains("ann-note-chip")) {
+      ann = directId ? findAnnById(directId) : null;
+    } else {
+      var ids = (target.getAttribute("data-ann-ids") || directId || "").split(",");
+      for (var i = ids.length - 1; i >= 0; i--) {
+        var cand = findAnnById(ids[i]);
+        if (cand && cand.note && cand.note.trim()) { ann = cand; break; }
+      }
+    }
+    if (!ann || !(ann.note && ann.note.trim())) return;
+    var noteMap = getNotedOrderMap();
+    var num = noteMap[ann.id] || "";
+    tooltipEl.innerHTML = "";
+    var hd = document.createElement("div");
+    hd.className = "ann-tooltip-head";
+    hd.textContent = "批注" + (num ? " #" + num : "") + "（点击编辑）";
+    var body = document.createElement("div");
+    body.textContent = ann.note.trim();
+    tooltipEl.appendChild(hd);
+    tooltipEl.appendChild(body);
+    tooltipEl.classList.add("open");
+    var r = target.getBoundingClientRect();
+    var tw = tooltipEl.offsetWidth || 260;
+    var th = tooltipEl.offsetHeight || 60;
+    var lx = Math.max(8, Math.min(r.left, window.innerWidth - tw - 8));
+    var ty = r.top - th - 8;
+    if (ty < 80) ty = Math.min(window.innerHeight - th - 8, r.bottom + 8);
+    tooltipEl.style.left = Math.round(lx) + "px";
+    tooltipEl.style.top = Math.round(ty) + "px";
+  });
+
+  document.addEventListener("mouseout", function (e) {
+    var fromEl = e.target.closest ? e.target.closest("sup.ann-note-chip, .pts-ann.ann-has-note") : null;
+    if (!fromEl) return;
+    var rel = e.relatedTarget;
+    if (rel && fromEl.contains(rel)) return;
+    hideTooltip();
+  });
+
+  function jumpToAnnotation(ann, openEdit) {
     if (!ann) return;
     if (ann.page > 0) {
       setActivePage(ann.page, false);
@@ -3627,6 +4135,15 @@ JS_TEMPLATE = r"""
 
     var scopeEl = document.querySelector('[data-ann-scope="' + ann.scope + '"]');
     var targetEl = scopeEl ? scopeEl.querySelector('[data-ann-id="' + ann.id + '"]') : null;
+    if (!targetEl && scopeEl) {
+      var allM = scopeEl.querySelectorAll(".pts-ann");
+      for (var i = 0; i < allM.length; i++) {
+        if ((allM[i].getAttribute("data-ann-ids") || "").split(",").indexOf(ann.id) !== -1) {
+          targetEl = allM[i];
+          break;
+        }
+      }
+    }
     if (!targetEl) targetEl = scopeEl;
     if (targetEl) {
       targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3636,6 +4153,9 @@ JS_TEMPLATE = r"""
         targetEl.classList.add("ann-pulse");
         setTimeout(function () { targetEl.classList.remove("ann-pulse"); }, 1400);
       }
+      if (openEdit) {
+        setTimeout(function () { openNoteEditor(ann.id); }, 180);
+      }
     }
     if (window.innerWidth < 1100) setAnnDrawerOpen(false);
   }
@@ -3644,8 +4164,10 @@ JS_TEMPLATE = r"""
     if (annCountEl) annCountEl.textContent = String(annState.annotations.length);
     if (!annListEl) return;
 
+    var noteMap = getNotedOrderMap();
     var filtered = annState.annotations.filter(function (a) {
       if (annState.filter === "all") return true;
+      if (annState.filter === "noted") return !!(a.note && a.note.trim());
       if (annState.filter === "style") return !a.color && (a.bold || a.underline);
       return a.color === annState.filter;
     }).slice().sort(function (a, b) {
@@ -3658,7 +4180,7 @@ JS_TEMPLATE = r"""
     if (!filtered.length) {
       var empty = document.createElement("p");
       empty.className = "empty-note";
-      empty.textContent = annState.annotations.length ? "当前筛选条件下暂无标注。" : "暂无标注，在正文中划词即可高亮或加粗/下划线。";
+      empty.textContent = annState.annotations.length ? "当前筛选条件下暂无标注。" : "暂无标注，在正文中划词即可高亮或插入批注。";
       annListEl.appendChild(empty);
       return;
     }
@@ -3689,9 +4211,27 @@ JS_TEMPLATE = r"""
         uTag.textContent = "U";
         badges.appendChild(uTag);
       }
+      if (noteMap[a.id]) {
+        var nTag = document.createElement("span");
+        nTag.className = "ann-note-badge";
+        nTag.textContent = "💬#" + noteMap[a.id];
+        badges.appendChild(nTag);
+      }
       var loc = document.createElement("span");
       loc.textContent = (a.page > 0 ? "第 " + a.page + " 页" : "前置说明") + " · " + (a.side === "en" ? "英" : "中");
       badges.appendChild(loc);
+
+      var actions = document.createElement("span");
+      actions.className = "ann-item-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "ann-item-edit";
+      editBtn.textContent = a.note && a.note.trim() ? "编辑" : "批注";
+      editBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        jumpToAnnotation(a, true);
+      });
 
       var delBtn = document.createElement("button");
       delBtn.type = "button";
@@ -3703,8 +4243,10 @@ JS_TEMPLATE = r"""
         removeAnnById(a.id);
       });
 
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
       meta.appendChild(badges);
-      meta.appendChild(delBtn);
+      meta.appendChild(actions);
 
       var quoteEl = document.createElement("div");
       quoteEl.className = "ann-item-quote";
@@ -3712,9 +4254,61 @@ JS_TEMPLATE = r"""
 
       card.appendChild(meta);
       card.appendChild(quoteEl);
-      card.addEventListener("click", function () { jumpToAnnotation(a); });
+      if (a.note && a.note.trim()) {
+        var noteEl = document.createElement("div");
+        noteEl.className = "ann-item-note";
+        noteEl.textContent = a.note.trim();
+        card.appendChild(noteEl);
+      }
+      card.addEventListener("click", function () { jumpToAnnotation(a, false); });
       annListEl.appendChild(card);
     });
+  }
+
+  function buildAiRevisionMarkdown() {
+    var COLOR_NAMES = { yellow: "黄色高亮", blue: "蓝色高亮", red: "红色高亮", green: "绿色高亮" };
+    var sorted = annState.annotations.slice().sort(function (a, b) {
+      if (a.page !== b.page) return a.page - b.page;
+      if (a.side !== b.side) return a.side === "en" ? -1 : 1;
+      return a.start - b.start;
+    });
+    var notedCount = sorted.filter(function (a) { return !!(a.note && a.note.trim()); }).length;
+    var lines = [
+      "# AI 修改批注清单：" + (cfg.title || docStem),
+      "",
+      "- **底本**：" + (cfg.sourcePdf || "未记录"),
+      "- **DOI**：" + (cfg.doi || "无"),
+      "- **导出时间**：" + new Date().toISOString(),
+      "- **标注总数**：" + sorted.length + " 条（含文字批注 " + notedCount + " 条）",
+      "",
+      "> 请根据以下每条标注的「页码、章节、上下文定位」精确定位原文或中文译文，按「修改批注」执行对应修改：",
+      ""
+    ];
+    if (!sorted.length) {
+      lines.push("（当前尚无任何标注或批注。）");
+      return lines.join("\n");
+    }
+    var lastPage = null;
+    for (var i = 0; i < sorted.length; i++) {
+      var a = sorted[i];
+      if (a.page !== lastPage) {
+        lastPage = a.page;
+        lines.push("## " + (a.page > 0 ? "第 " + a.page + " 页" : "前置说明"), "");
+      }
+      var styles = [];
+      if (a.color && COLOR_NAMES[a.color]) styles.push(COLOR_NAMES[a.color]);
+      if (a.bold) styles.push("加粗");
+      if (a.underline) styles.push("下划线");
+      var styleText = styles.length ? styles.join("+") : "仅文字批注";
+      var sideLabel = a.side === "en" ? "英文栏" : "中文栏";
+      var secText = a.section ? " · 章节：" + a.section : "";
+      lines.push("### 标注 #" + (i + 1) + "（" + (a.page > 0 ? "第 " + a.page + " 页" : "前置说明") + " · " + sideLabel + " · " + styleText + secText + "）");
+      lines.push("- **选中文字**：" + (a.quote || "[选区]"));
+      if (a.context) lines.push("- **上下文定位**：" + a.context);
+      lines.push("- **修改批注**：" + (a.note && a.note.trim() ? a.note.trim() : "（仅高亮/样式标记，无文字批注）"));
+      lines.push("");
+    }
+    return lines.join("\n");
   }
 
   var filterBar = document.getElementById("ann-filters");
@@ -3737,12 +4331,50 @@ JS_TEMPLATE = r"""
     });
   }
 
+  var copyAiBtn = document.getElementById("btn-ann-copy-ai");
+  if (copyAiBtn) {
+    copyAiBtn.addEventListener("click", function () {
+      var md = buildAiRevisionMarkdown();
+      function flashCopied() {
+        var orig = copyAiBtn.textContent;
+        copyAiBtn.textContent = "已复制 ✓";
+        setTimeout(function () { copyAiBtn.textContent = orig; }, 1800);
+      }
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = md;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        flashCopied();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(flashCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  }
+
+  var exportMdBtn = document.getElementById("btn-ann-export-md");
+  if (exportMdBtn) {
+    exportMdBtn.addEventListener("click", function () {
+      downloadTextFile(docStem + "_AI修改批注.md", buildAiRevisionMarkdown(), "text/markdown;charset=utf-8");
+    });
+  }
+
   var exportJsonBtn = document.getElementById("btn-ann-export");
   if (exportJsonBtn) {
     exportJsonBtn.addEventListener("click", function () {
       var payload = {
         version: 1,
         docId: docId,
+        title: cfg.title || "",
+        doi: cfg.doi || "",
+        sourcePdf: cfg.sourcePdf || "",
         savedAt: annState.savedAt || Date.now(),
         annotations: annState.annotations
       };
@@ -3765,6 +4397,12 @@ JS_TEMPLATE = r"""
           if (!list) throw new Error("invalid");
           annState.annotations = list.filter(function (a) {
             return a && typeof a.scope === "string" && typeof a.start === "number" && typeof a.end === "number";
+          }).map(function (a) {
+            return Object.assign({}, a, {
+              note: typeof a.note === "string" ? a.note : "",
+              section: typeof a.section === "string" ? a.section : "",
+              context: typeof a.context === "string" ? a.context : ""
+            });
           });
           persistAnnotations();
           renderAllAnnotations();
@@ -3791,7 +4429,9 @@ JS_TEMPLATE = r"""
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (annState.noteEditingId && noteInputEl && document.activeElement === noteInputEl) return;
       hidePopover();
+      hideTooltip();
       if (document.body.classList.contains("ann-open")) setAnnDrawerOpen(false);
     }
   });
@@ -3834,6 +4474,13 @@ JS_TEMPLATE = r"""
         annotations: annState.annotations
       }));
     }
+    annState.annotations = annState.annotations.map(function (a) {
+      return Object.assign({}, a, {
+        note: typeof a.note === "string" ? a.note : "",
+        section: typeof a.section === "string" ? a.section : "",
+        context: typeof a.context === "string" ? a.context : ""
+      });
+    });
     renderAllAnnotations();
   })();
 
@@ -3844,6 +4491,8 @@ JS_TEMPLATE = r"""
     applyRange: function (opts) {
       return applyAnnotationRange(opts || {}, false);
     },
+    setNote: setAnnotationNote,
+    exportAiMarkdown: buildAiRevisionMarkdown,
     saveHtmlString: saveHtmlString,
     clearAll: function () {
       annState.annotations = [];
@@ -4303,6 +4952,9 @@ def build_html(
             "initialTheme": norm_theme,
             "docId": doc_id,
             "docStem": clean_stem,
+            "title": title,
+            "doi": doi,
+            "sourcePdf": source_pdf,
         },
         ensure_ascii=False,
     ).replace("</", "<\\/")
@@ -4418,6 +5070,8 @@ def build_html(
       </label>
       <div class="ann-actions-row">
         <button type="button" class="btn" id="btn-ann-save-html">保存含标注 HTML</button>
+        <button type="button" class="btn" id="btn-ann-copy-ai" title="复制结构化批注，直接粘贴给 AI 修改">复制 AI 批注</button>
+        <button type="button" class="btn" id="btn-ann-export-md" title="导出结构化 Markdown 修改清单，方便发给 AI">导出 AI 清单 (MD)</button>
         <button type="button" class="btn" id="btn-ann-export">导出 JSON</button>
         <button type="button" class="btn" id="btn-ann-import">导入 JSON</button>
         <input type="file" id="ann-import-file" accept=".json,application/json" style="display:none">
@@ -4425,6 +5079,7 @@ def build_html(
       </div>
       <div class="ann-filter-row" id="ann-filters">
         <button type="button" class="btn active" data-ann-filter="all">全部</button>
+        <button type="button" class="btn" data-ann-filter="noted">有批注</button>
         <button type="button" class="btn" data-ann-filter="yellow">黄</button>
         <button type="button" class="btn" data-ann-filter="blue">蓝</button>
         <button type="button" class="btn" data-ann-filter="red">红</button>
@@ -4436,16 +5091,29 @@ def build_html(
   </aside>
 
   <div class="ann-popover" id="ann-popover" role="toolbar" aria-label="划词标注工具条">
-    <button type="button" class="ann-swatch" data-ann-color="yellow" title="浅黄高亮" aria-label="浅黄高亮"></button>
-    <button type="button" class="ann-swatch" data-ann-color="blue" title="浅蓝高亮" aria-label="浅蓝高亮"></button>
-    <button type="button" class="ann-swatch" data-ann-color="red" title="浅红高亮" aria-label="浅红高亮"></button>
-    <button type="button" class="ann-swatch" data-ann-color="green" title="浅绿高亮" aria-label="浅绿高亮"></button>
-    <span class="ann-pop-sep"></span>
-    <button type="button" class="ann-pop-btn" data-ann-toggle="bold" title="加粗"><b>B</b></button>
-    <button type="button" class="ann-pop-btn" data-ann-toggle="underline" title="下划线"><u>U</u></button>
-    <span class="ann-pop-sep"></span>
-    <button type="button" class="ann-pop-btn" data-ann-action="clear" title="清除标注">清除</button>
+    <div class="ann-pop-row">
+      <button type="button" class="ann-swatch" data-ann-color="yellow" title="浅黄高亮" aria-label="浅黄高亮"></button>
+      <button type="button" class="ann-swatch" data-ann-color="blue" title="浅蓝高亮" aria-label="浅蓝高亮"></button>
+      <button type="button" class="ann-swatch" data-ann-color="red" title="浅红高亮" aria-label="浅红高亮"></button>
+      <button type="button" class="ann-swatch" data-ann-color="green" title="浅绿高亮" aria-label="浅绿高亮"></button>
+      <span class="ann-pop-sep"></span>
+      <button type="button" class="ann-pop-btn" data-ann-toggle="bold" title="加粗"><b>B</b></button>
+      <button type="button" class="ann-pop-btn" data-ann-toggle="underline" title="下划线"><u>U</u></button>
+      <span class="ann-pop-sep"></span>
+      <button type="button" class="ann-pop-btn" data-ann-action="note" title="插入或编辑文字批注">💬 批注</button>
+      <button type="button" class="ann-pop-btn" data-ann-action="clear" title="清除标注">清除</button>
+    </div>
+    <div class="ann-pop-note-preview" id="ann-pop-note-preview"></div>
+    <div class="ann-note-editor" id="ann-note-editor">
+      <textarea id="ann-note-input" class="ann-note-input" rows="3" placeholder="输入文字批注 / 修改意见（Ctrl+Enter 保存，Esc 取消）..."></textarea>
+      <div class="ann-note-editor-actions">
+        <button type="button" class="btn" id="btn-ann-note-del" style="display:none">删除批注</button>
+        <button type="button" class="btn" id="btn-ann-note-cancel">取消</button>
+        <button type="button" class="btn active" id="btn-ann-note-save">保存批注</button>
+      </div>
+    </div>
   </div>
+  <div class="ann-tooltip" id="ann-tooltip" role="tooltip"></div>
 
   <script id="reader-config" type="application/json">{config_json}</script>
   <script id="pts-saved-annotations" type="application/json">{{"version":1,"savedAt":0,"annotations":[]}}</script>
