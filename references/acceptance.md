@@ -27,7 +27,7 @@
    - **跨页与宽表**：跨页处显 `↖ 接上页…`/`↘ 续下页…`；宽表在 `.table-wrap` 内横向滚动不撑破分栏。
    - **插图与灯箱**：`FigNN_*.png`/`FigSNN.png` 清晰附中文图注，原页图与插图均可点击开灯箱。
    - **统计与主题**：页头显 `原文 X 词 · 译文 Y 字`；滚动/翻页与 4 套主题（含 `eyecare`）无截断。
-   - **划词标注、批注与持久化**：选正文或跨 KaTeX 公式弹出 4 色高亮 / `B` / `U` / `💬 批注` / 清除（不破坏 `Ctrl+C` 与公式 DOM）；文字批注生成 `💬N` 角标并支持悬停预览与编辑；`标注 (N)` 抽屉「有批注」筛选及跨页/切栏跳转正常；`localStorage`、「保存含标注 HTML」（写入 `<script id="pts-saved-annotations">` 并重开恢复）、JSON 导入导出、「复制 AI 批注」/「导出 AI 清单 (MD)」及打印保色均正常。
+   - **Word 审阅标注、降噪修订包与反向提取**：选正文或跨 KaTeX 公式弹出 4 色高亮 / `B` / `U` / 红色删除线 `S` / `✏️ 替换` / `💬 批注` / 7 项快捷标签（`改写/错别字/核数/图注/引文/删减/译文`），取消/点外部/`Esc` 零幽灵高亮；块级公式角标外置兄弟节点且在线/离线 `getMathReadableText()` 零污染；顶栏与页/节头总评（`generalComments[]` v2）正常增删改；抽屉「修订指令」筛选及默认降噪导出完整 `pairEn`/`pairCn`（无截断、含 `blockKind` 与 `sectionMap` 匹配）、`beforeunload`/琥珀色「未导出」徽标随导出清除；`#reader-config` 与 `#pts-saved-annotations` 位于 `</body>` 末尾且保存重开无损水合、`extract_annotations.py` 提取正常；`paged=false` 全界面与导出零错标「页」字且无双 H1 空壳节。
 
 ## 最终报告模板
 

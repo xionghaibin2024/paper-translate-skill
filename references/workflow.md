@@ -53,12 +53,18 @@
 5. 公式以 `$...$`/`$$...$$` 重建（对照 `底本.md`），含假设标"待确认"；复杂表看 `整页/pageNN.png` 重建为 GFM 管道表（置 `>` 外）。
 
 ### 8. 合并校验
-运行 `merge_verify.py --dir <工作区>/块 --out <论文名>_双语对照.html --title ... [--doi ...] [--source-pdf ...] [--format html|md|both] [--pages-img-dir <图片/整页>] [--structure <结构.json>] [--raw-pages-dir <结构目录>] [--embed] [--theme light|eyecare|sepia|dark]`：
+运行 `merge_verify.py --dir <工作区>/块 --out <论文名>_双语对照.html --title ... [--doi ...] [--source-pdf ...] [--source-md <源稿路径>] [--stage <阶段>] [--section-map <分节映射JSON或路径>] [--format html|md|both] [--pages-img-dir <图片/整页>] [--structure <结构.json>] [--raw-pages-dir <结构目录>] [--embed] [--theme light|eyecare|sepia|dark]`：
 - 默认 `--format html` 调用 `render_html.py` 出 HTML（中间稿入 `工作区/合并译文_中间稿.md`）；`both` 出 `.html`+`.md`；`.md` 结尾且省 `--format` 推断 `md`（选项见 [presets.md](presets.md)）。
+- 传入 `--source-md`/`--stage`/`--section-map` 时会透传写入 `#reader-config`，供审读批注自动匹配源论文与分节稿。
 - 核对 `验收.json` 九分面，触发 `需修复` 则按 [failure-handling.md](failure-handling.md) 修复重跑。
 
 ### 9. 验收与 10. 报告
 按 [acceptance.md](acceptance.md) 核对九分面并抽检 HTML 视觉与交互批注（补充材料沿用 paper-fetch 结论）；按报告模板输出路径、页数/字词数、分面结论及降级项，批量附 `进度.json` 汇总表。
+
+## 审读批注回流与反向提取
+人类在双语 HTML 中完成标删/替换/批注/总评后回传给 AI 修订时，按「AI 修订包优先、HTML 反向提取兜底」执行：
+1. **直接读取 AI 修订包（推荐）**：用户导出的 `*_AI修订包.md` 或 `*_annotations.json` 仅几 KB 且已默认降噪过滤纯阅读高亮，含完整 `pairEn`/`pairCn`、元素类型、7 项快捷标签与源分节映射，AI 可直接按条回溯原稿修改。
+2. **从 `*_已标注.html` 反向提取（兜底）**：运行 `python scripts/extract_annotations.py <已标注.html> [--format md|json|both] [--out <输出>] [--include-highlights] [--tag <标签>]`（v3.0 读尾 256 KB 毫秒级提取，兼容 v2.0/v2.1 旧模板）。退出码 `3`（`empty_source`）或 `4`（`filtered_empty`）的排查见 [failure-handling.md](failure-handling.md)。
 
 ## 批量进度
 根目录维护 `进度.json`：`{"papers": [{"index": 1, "id": "Smith2022", "doi": "10.1038/...", "stage": "翻译", "status": "进行中"}]}`。`index` 1-based 不变，同 DOI 去重留别名，每阶段更新 `stage`，终态 `完成 / 降级完成 / 失败 / 待用户`；续跑跳过已完成阶段。

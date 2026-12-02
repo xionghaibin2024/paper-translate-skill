@@ -52,8 +52,8 @@ HR_RE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
 FENCE_START_RE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})([^\n]*)$")
 STANDALONE_IMG_RE = re.compile(r"^\s*!\[([^\]]*)\]\(([^)\n]+)\)\s*$")
 FIG_CAPTION_LINE_RE = re.compile(
-    r"^\s*(?:\*((?:附图|补充图|附表|补充表|图|Supplementary\s+(?:Fig(?:ure)?\.?|Table)|Extended\s+Data\s+(?:Fig(?:ure)?\.?|Table)|Fig\.?|Figure|表|Table)[^*\n]*)\*|"
-    r"_((?:附图|补充图|附表|补充表|图|Supplementary\s+(?:Fig(?:ure)?\.?|Table)|Extended\s+Data\s+(?:Fig(?:ure)?\.?|Table)|Fig\.?|Figure|表|Table)[^_\n]*)_)\s*$",
+    r"^\s*(?:\*((?:本页为|此页为|独立插图页|插图|附图|补充图|附表|补充表|图|Supplementary\s+(?:Fig(?:ure)?\.?|Table)|Extended\s+Data\s+(?:Fig(?:ure)?\.?|Table)|ED\s*Fig\.?|Fig\.?|Figure|表|Table)[^*\n]*)\*|"
+    r"_((?:本页为|此页为|独立插图页|插图|附图|补充图|附表|补充表|图|Supplementary\s+(?:Fig(?:ure)?\.?|Table)|Extended\s+Data\s+(?:Fig(?:ure)?\.?|Table)|ED\s*Fig\.?|Fig\.?|Figure|表|Table)[^_\n]*)_)\s*$",
     re.IGNORECASE,
 )
 TABLE_SEP_RE = re.compile(
@@ -61,6 +61,53 @@ TABLE_SEP_RE = re.compile(
 )
 LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 REF_ENTRY_LINE_RE = re.compile(r"^\s*\[\d+\]\s+\S")
+
+REFS_HEAD_RE = re.compile(
+    r"^(?:#{1,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?\*?\*?(?:References|REFERENCES|参考文献|Literature\s+Cited)"
+    r"|\*?\*?(?:References|REFERENCES|参考文献|Literature\s+Cited)\*?\*?"
+    r"(?:\s*[（(][^）)\n]{1,30}[）)])?\s*$)"
+)
+POST_REFS_HEAD_RE = re.compile(
+    r"^(?:#{1,6}\s+)?\*?\*?(?:"
+    r"Tables?|Figures?|Supplementary\s+(?:Tables|Figures|Information|Materials?)"
+    r"|Acknowledgements?|Acknowledgments?|Author\s+contributions?"
+    r"|Competing\s+interests?|Data\s+availability|Code\s+availability"
+    r"|Appendix(?:\s+[A-Z0-9]+)?|Additional\s+information|Funding|Ethics|Open\s+Access"
+    r"|致谢|附录|表格?|插图|补充材料|数据可用性|代码可用性|作者贡献|利益冲突|伦理声明"
+    r")\*?\*?(?:\s*[（(][^）)\n]{1,30}[）)])?\s*$",
+    re.IGNORECASE,
+)
+SKILL_HEADER_COMMENT_RE = re.compile(
+    r"^\s*<!--[^>]*工具:\s*paper-translate-skill[^>]*-->\s*$"
+)
+CAPTION_START_KEY_RE = re.compile(
+    r"^\s*(?:[（(]\s*(?:接上页|续上页)[^）)\n]{0,24}[）)]\s*)?"
+    r"(?:\*\*|\*|_)?\s*"
+    r"(?:"
+    r"(?:Supplementary\s+|Extended\s+Data\s+)?(?P<en_kind>Fig(?:ure)?\.?|Table)\s*(?P<en_num>S?\d+)"
+    r"|(?P<ed_kind>ED\s*Fig\.?)\s*(?P<ed_num>\d+)"
+    r"|(?P<cn_kind>附图|补充图|附表|补充表|图|表)\s*(?P<cn_num>S?\d+)"
+    r")"
+    r"(?=(?:\*\*|\*|_)?\s*(?:[.．:：—–\-|｜]|(?:\(|（)\s*(?:continued|cont\.?|part|续)|\*\*|\*|_|$))",
+    re.IGNORECASE,
+)
+FILENAME_FIG_KEY_RE = re.compile(
+    r"(?:(?<![A-Za-z])(?P<ed>(?:Extended[\s._-]*Data[\s._-]*|ED[\s._-]*)Fig(?:ure)?)[\s._-]*(?P<ed_num>\d+)"
+    r"|(?<![A-Za-z])(?P<sfig>(?:Supplementary|Supp\.?)[\s._-]*Fig(?:ure)?)[\s._-]*(?P<sfig_num>S?\d+)"
+    r"|(?<![A-Za-z])(?P<stab>(?:Supplementary|Supp\.?)[\s._-]*Tab(?:le)?)[\s._-]*(?P<stab_num>S?\d+)"
+    r"|(?<![A-Za-z])(?P<fig>Fig(?:ure)?)[\s._-]*(?P<fig_num>S?\d+)"
+    r"|(?<![A-Za-z])(?P<tab>Tab(?:le)?)[\s._-]*(?P<tab_num>S?\d+))",
+    re.IGNORECASE,
+)
+P_CAPTION_LEAD_RE = re.compile(
+    r"^\s*(?:[（(]\s*(?:接上页|续上页)[^）)\n]{0,24}[）)]\s*)?"
+    r"(?:\*\*|\*|_)?\s*"
+    r"(?:附图|补充图|附表|补充表|图|表|Supplementary\s+(?:Fig(?:ure)?\.?|Table)|Extended\s+Data\s+(?:Fig(?:ure)?\.?|Table)|ED\s*Fig\.?|Fig(?:ure)?\.?|Table)"
+    r"\s*(?:S?\d+|[A-Z]\d+)"
+    r"(?:\s*[（(]\s*(?:continued|cont\.?|part[^）)\n]{0,12}|续[^）)\n]{0,12})\s*[）)])?"
+    r"(?:\*\*|\*|_)?\s*(?:[.．:：—–\-|｜]|(?=\*\*|$))",
+    re.IGNORECASE,
+)
 
 PENDING_RE = re.compile(
     r"（[^）\n]*?(?:假设|重建)[^）\n]*?待确认[^）\n]*?）"
@@ -228,6 +275,175 @@ def _count_en_words(text: str) -> int:
     cleaned = re.sub(r"!\[([^\]]*)\]\([^)\n]+\)", r"\1", text)
     cleaned = re.sub(r"\[([^\]]*)\]\([^)\n]+\)", r"\1", cleaned)
     return len(EN_WORD_RE.findall(cleaned))
+
+
+def _parse_section_map(raw: dict[str, str] | str | Path | None) -> dict[str, str]:
+    """解析 --section-map（支持 dict、JSON 文件路径或内联 JSON 字符串）。"""
+    if raw is None:
+        return {}
+    if isinstance(raw, dict):
+        return {str(k).strip(): str(v).strip() for k, v in raw.items() if str(k).strip()}
+    s = str(raw).strip()
+    if not s:
+        return {}
+    loaded = None
+    if not s.startswith("{"):
+        try:
+            p = Path(s)
+            if p.is_file():
+                loaded = json.loads(p.read_text(encoding="utf-8-sig"))
+        except Exception:
+            loaded = None
+    if loaded is None:
+        try:
+            loaded = json.loads(s)
+        except Exception:
+            _safe_print(f"警告：无法解析 --section-map，已忽略：{s[:80]}")
+            return {}
+    if not isinstance(loaded, dict):
+        return {}
+    return {str(k).strip(): str(v).strip() for k, v in loaded.items() if str(k).strip()}
+
+
+def _norm_fig_num(num_str: str, is_supp: bool = False) -> str:
+    s = num_str.strip().upper()
+    if s.startswith("S"):
+        return "S" + str(int(s[1:]))
+    val = str(int(s))
+    return ("S" + val) if is_supp else val
+
+
+def _extract_caption_start_key(text: str) -> tuple[str, str] | None:
+    """从段落开头提取图/表注规范键，如 ('fig', '1') / ('table', 'S1') / ('edfig', '2')。"""
+    first_line = ""
+    for ln in (text or "").splitlines():
+        if ln.strip():
+            first_line = ln.strip()
+            break
+    if not first_line:
+        return None
+    m = CAPTION_START_KEY_RE.match(first_line)
+    if not m:
+        return None
+    prefix_head = first_line[: m.end()].lower()
+    is_supp = "supplementary" in prefix_head or any(
+        tok in first_line[: m.end()] for tok in ("附图", "补充图", "附表", "补充表")
+    )
+    if m.group("ed_kind"):
+        return ("edfig", _norm_fig_num(m.group("ed_num"), False))
+    if m.group("en_kind"):
+        ek = m.group("en_kind").lower()
+        kind = "table" if ek.startswith("tab") else ("edfig" if "extended data" in prefix_head else "fig")
+        return (kind, _norm_fig_num(m.group("en_num"), is_supp))
+    if m.group("cn_kind"):
+        ck = m.group("cn_kind")
+        kind = "table" if "表" in ck else "fig"
+        return (kind, _norm_fig_num(m.group("cn_num"), is_supp))
+    return None
+
+
+def _extract_fig_key_from_md(
+    alt_raw: str, target_raw: str, cap_raw: str | None
+) -> tuple[str, str] | None:
+    """优先从图片文件名，其次从图注与 alt 文本提取规范图/表编号键。"""
+    raw_src, _ = _parse_md_link_target(target_raw)
+    fname = re.split(r"[/\\]", urllib.parse.unquote(raw_src.split("#")[0].split("?")[0]))[-1]
+    fm = FILENAME_FIG_KEY_RE.search(fname)
+    if fm:
+        if fm.group("ed"):
+            return ("edfig", _norm_fig_num(fm.group("ed_num"), False))
+        if fm.group("sfig"):
+            return ("fig", _norm_fig_num(fm.group("sfig_num"), True))
+        if fm.group("stab"):
+            return ("table", _norm_fig_num(fm.group("stab_num"), True))
+        if fm.group("fig"):
+            return ("fig", _norm_fig_num(fm.group("fig_num"), False))
+        if fm.group("tab"):
+            return ("table", _norm_fig_num(fm.group("tab_num"), False))
+    for cand in (cap_raw or "", alt_raw or ""):
+        k = _extract_caption_start_key(cand)
+        if k is not None:
+            return k
+        sm = re.search(
+            r"(?:(?:Supplementary\s+|Extended\s+Data\s+)?(Fig(?:ure)?\.?|Table)|附图|补充图|附表|补充表|图|表)\s*(S?\d+)",
+            cand,
+            re.IGNORECASE,
+        )
+        if sm:
+            head = sm.group(0)
+            is_supp = "supplementary" in head.lower() or any(t in head for t in ("附图", "补充图", "附表", "补充表"))
+            kind = "table" if ("tab" in head.lower() or "表" in head) else ("edfig" if "extended data" in head.lower() else "fig")
+            return (kind, _norm_fig_num(sm.group(2), is_supp))
+    return None
+
+
+def _is_p_caption_text(raw_para: str) -> bool:
+    """启发式判断普通段落是否为独立 <p> 形式的图注或表注。"""
+    return bool(P_CAPTION_LEAD_RE.match((raw_para or "").strip()))
+
+
+_OPEN_TAG_RE = re.compile(r'^(<[a-zA-Z][a-zA-Z0-9]*\b(?:"[^"]*"|\'[^\']*\'|[^"\'>])*)(>)')
+
+
+def _inject_block_attrs(tag_html: str, pair_id: str | None, block_kind: str) -> str:
+    """在顶层 HTML 块开标签上安全注入 data-pair-id 与 data-block-kind 属性。"""
+    if not tag_html or tag_html.startswith("<hr"):
+        return tag_html
+    attrs = ""
+    if pair_id:
+        attrs += f' data-pair-id="{html.escape(pair_id, quote=True)}"'
+    if block_kind:
+        attrs += f' data-block-kind="{html.escape(block_kind, quote=True)}"'
+    if not attrs:
+        return tag_html
+    return _OPEN_TAG_RE.sub(lambda m: m.group(1) + attrs + m.group(2), tag_html, count=1)
+
+
+def _strip_injected_header_h1(text: str, title: str) -> str:
+    """剥离 merge_verify 注入的顶层重复 `# {title}` 行与元信息注释，保留真实论文总标题。"""
+    norm = (text or "").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    lines = norm.split("\n")
+    # 检查是否以 merge_verify 注入的 `# ...\n\n<!-- ... 工具: paper-translate-skill -->` 开头
+    first_non_empty = next((idx for idx, l in enumerate(lines) if l.strip()), None)
+    if first_non_empty is not None and re.match(r"^#\s+", lines[first_non_empty]):
+        h1_val = re.sub(r"^#\s+", "", lines[first_non_empty]).strip()
+        nxt_idx = next(
+            (idx for idx in range(first_non_empty + 1, len(lines)) if lines[idx].strip()),
+            None,
+        )
+        is_skill_injected = nxt_idx is not None and bool(
+            SKILL_HEADER_COMMENT_RE.match(lines[nxt_idx])
+        )
+        nxt_is_dup_h1_or_meta = nxt_idx is not None and bool(
+            re.match(r"^(?:#\s+|<!--\s*(?:底本:|page:))", lines[nxt_idx].strip())
+        )
+        matches_title = bool(title and h1_val == title.strip())
+        if is_skill_injected or (matches_title and nxt_is_dup_h1_or_meta):
+            lines = lines[first_non_empty + 1 :]
+    return "\n".join(lines)
+
+
+def _compute_doc_id(
+    text: str, *, title: str, source_pdf: str = "", stage: str = ""
+) -> tuple[str, str, str]:
+    """计算 (doc_id, series_id, content_hash)。
+
+    - seriesId: sha1(title | basename(source_pdf) | stage)[:8]
+    - contentHash: sha1(剥离注释与首行重复 # {title} 后的规范正文)[:8]
+    - docId: f"{seriesId}_{contentHash}"
+    """
+    pdf_base = (
+        re.split(r"[/\\]", source_pdf.strip())[-1] if (source_pdf and source_pdf.strip()) else ""
+    )
+    series_id = hashlib.sha1(
+        f"{(title or '').strip()}|{pdf_base}|{(stage or '').strip()}".encode("utf-8")
+    ).hexdigest()[:8]
+
+    body = _strip_injected_header_h1(text, title)
+    body = _strip_comments_outside_fences(body)
+    body = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", body).strip()
+    content_hash = hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]
+    return f"{series_id}_{content_hash}", series_id, content_hash
 
 
 # ---------------------------------------------------------------------------
@@ -491,12 +707,14 @@ class _MarkdownRenderer:
         self.toc_items: list[dict] = []
 
     def _restore_token_html(self, tok: _Token) -> str:
-        """恢复单个受保护占位符；数学内部只转义 &, <, >。"""
+        """恢复单个受保护占位符；数学内部只转义 &, <, >，并写入原始 data-tex 防污染。"""
         escaped = html.escape(tok.content, quote=False)
         if tok.kind == "MATH_DISPLAY":
-            return f'<div class="math-display">{escaped}</div>'
+            tex_attr = html.escape(tok.content, quote=True)
+            return f'<div class="math-display" data-tex="{tex_attr}">{escaped}</div>'
         if tok.kind == "MATH_INLINE":
-            return f'<span class="math-inline">{escaped}</span>'
+            tex_attr = html.escape(tok.content, quote=True)
+            return f'<span class="math-inline" data-tex="{tex_attr}">{escaped}</span>'
         if tok.kind == "CODE_INLINE":
             return f"<code>{escaped}</code>"
         cls = f' class="language-{html.escape(tok.lang, quote=True)}"' if tok.lang else ""
@@ -554,7 +772,15 @@ class _MarkdownRenderer:
         def _link_sub(m: re.Match) -> str:
             label_raw = m.group(1)
             href_raw, link_title = _parse_md_link_target(m.group(2))
-            if re.match(r"^\s*(?:javascript|vbscript):", href_raw, re.IGNORECASE):
+            href_probe = re.sub(r"[\x00-\x20\x7f]+", "", href_raw)
+            first_seg = re.split(r"[/?#]", href_probe, maxsplit=1)[0]
+            is_safe_href = (
+                not href_probe
+                or href_probe.startswith("#")
+                or bool(re.match(r"^(?:https?://|mailto:)", href_probe, re.IGNORECASE))
+                or (":" not in first_seg)
+            )
+            if not is_safe_href:
                 href_safe = "#"
             else:
                 href_safe = html.escape(href_raw, quote=True)
@@ -566,7 +792,7 @@ class _MarkdownRenderer:
             )
             ext_attr = (
                 ' target="_blank" rel="noopener noreferrer"'
-                if re.match(r"^https?://", href_raw, re.IGNORECASE)
+                if is_safe_href and re.match(r"^https?://", href_probe, re.IGNORECASE)
                 else ""
             )
             return store_ih(f'<a href="{href_safe}"{title_attr}{ext_attr}>{label_html}</a>')
@@ -708,14 +934,37 @@ class _MarkdownRenderer:
         *,
         page_label: int | str,
         collect_toc: bool = False,
+        pair_id: str | None = None,
+        in_refs: bool = False,
     ) -> tuple[str, int]:
         """渲染 Markdown 为 HTML，返回 (html_str, figure_count)。"""
         tokenized, tokens = _protect_tokens(md_text, self.s_open, self.s_close)
-        lines = tokenized.split("\n")
+        return self._render_tokenized(
+            tokenized.split("\n"),
+            tokens,
+            page_label=page_label,
+            collect_toc=collect_toc,
+            pair_id=pair_id,
+            in_refs=in_refs,
+        )
+
+    def _render_tokenized(
+        self,
+        lines: list[str],
+        tokens: dict[str, _Token],
+        *,
+        page_label: int | str,
+        collect_toc: bool = False,
+        pair_id: str | None = None,
+        in_refs: bool = False,
+    ) -> tuple[str, int]:
         n = len(lines)
         i = 0
         blocks: list[str] = []
         fig_count = 0
+
+        def emit(block_html: str, block_kind: str) -> None:
+            blocks.append(_inject_block_attrs(block_html, pair_id, block_kind))
 
         while i < n:
             ln = lines[i]
@@ -728,7 +977,9 @@ class _MarkdownRenderer:
 
             # 纯块级占位符行（独立公式或围栏代码）
             if self.block_token_re.fullmatch(s):
-                blocks.append(self._restore_token_html(tokens[s]))
+                tok = tokens[s]
+                bkind = "math" if tok.kind == "MATH_DISPLAY" else ("refs" if in_refs else "body")
+                emit(self._restore_token_html(tok), bkind)
                 i += 1
                 continue
 
@@ -740,7 +991,7 @@ class _MarkdownRenderer:
                 self.heading_seq += 1
                 hid = f"h-{page_label}-{self.heading_seq}"
                 rendered_title = self._render_inline(raw_title, tokens)
-                blocks.append(f'<h{lvl} id="{hid}">{rendered_title}</h{lvl}>')
+                emit(f'<h{lvl} id="{hid}">{rendered_title}</h{lvl}>', "heading")
                 if collect_toc:
                     plain_title = self._strip_tokens_to_plain(raw_title, tokens)
                     self.toc_items.append(
@@ -778,7 +1029,10 @@ class _MarkdownRenderer:
                         i += 1
                 else:
                     i += 1
-                blocks.append(self._render_figure(im.group(1), im.group(2), cap_raw, tokens))
+                emit(
+                    self._render_figure(im.group(1), im.group(2), cap_raw, tokens),
+                    "figcaption",
+                )
                 fig_count += 1
                 continue
 
@@ -794,7 +1048,7 @@ class _MarkdownRenderer:
                 while j < n and lines[j].strip() and "|" in lines[j]:
                     t_rows.append(lines[j])
                     j += 1
-                blocks.append(self._render_table(t_rows, tokens))
+                emit(self._render_table(t_rows, tokens), "table")
                 i = j
                 continue
 
@@ -858,21 +1112,25 @@ class _MarkdownRenderer:
 
                 while stack:
                     close_top()
-                blocks.append("".join(list_html))
+                emit("".join(list_html), "refs" if in_refs else "body")
                 continue
 
-            # 残余引用块（例如非分页或嵌套引用）
+            # 残余引用块（例如非分页或嵌套引用；复用已占位 tokens 防公式/代码二次转义）
             if ln.lstrip().startswith(">"):
                 q_lines: list[str] = []
                 while i < n and lines[i].lstrip().startswith(">"):
                     q_lines.append(re.sub(r"^\s*>\s?", "", lines[i]))
                     i += 1
-                q_inner = self._restore_all_tokens("\n".join(q_lines), tokens)
-                inner_html, inner_figs = self.render(
-                    q_inner, page_label=page_label, collect_toc=False
+                inner_html, inner_figs = self._render_tokenized(
+                    q_lines,
+                    tokens,
+                    page_label=page_label,
+                    collect_toc=False,
+                    pair_id=None,
+                    in_refs=in_refs,
                 )
                 fig_count += inner_figs
-                blocks.append(f"<blockquote>{inner_html}</blockquote>")
+                emit(f"<blockquote>{inner_html}</blockquote>", "refs" if in_refs else "body")
                 continue
 
             # 编号参考文献条目 `[N] ...`（避免相邻行黏连成单一段落）
@@ -896,7 +1154,10 @@ class _MarkdownRenderer:
                     ref_lines.append(nxt)
                     i += 1
                 joined_ref = self._join_prose_lines(ref_lines)
-                blocks.append(f'<p class="ref-entry">{self._render_inline(joined_ref, tokens)}</p>')
+                emit(
+                    f'<p class="ref-entry">{self._render_inline(joined_ref, tokens)}</p>',
+                    "refs",
+                )
                 continue
 
             # 普通段落（收集至空行或块级语法；拆分内嵌的块级占位符以免 <p> 包裹 <div>/<pre>）
@@ -926,17 +1187,24 @@ class _MarkdownRenderer:
                 i += 1
 
             joined = self._join_prose_lines(p_lines)
+            para_kind = (
+                "refs"
+                if in_refs
+                else ("figcaption" if _is_p_caption_text(joined) else "body")
+            )
             # 切分可能残留的行内块级 token（如单行里的 $$...$$）
             seg_pos = 0
             for bm in self.block_token_re.finditer(joined):
                 before = joined[seg_pos : bm.start()].strip()
                 if before:
-                    blocks.append(f"<p>{self._render_inline(before, tokens)}</p>")
-                blocks.append(self._restore_token_html(tokens[bm.group(0)]))
+                    emit(f"<p>{self._render_inline(before, tokens)}</p>", para_kind)
+                btok = tokens[bm.group(0)]
+                bkind = "math" if btok.kind == "MATH_DISPLAY" else para_kind
+                emit(self._restore_token_html(btok), bkind)
                 seg_pos = bm.end()
             tail = joined[seg_pos:].strip()
             if tail:
-                blocks.append(f"<p>{self._render_inline(tail, tokens)}</p>")
+                emit(f"<p>{self._render_inline(tail, tokens)}</p>", para_kind)
 
         return "\n".join(blocks), fig_count
 
@@ -982,7 +1250,7 @@ def _join_quote_lines(raw_lines: list[str]) -> str:
             paragraphs.append(" ".join(cur_buf))
             cur_buf.clear()
 
-    for raw in raw_lines:
+    for idx, raw in enumerate(raw_lines):
         stripped = raw.strip()
         if FENCE_START_RE.match(raw):
             flush_buf()
@@ -992,18 +1260,20 @@ def _join_quote_lines(raw_lines: list[str]) -> str:
         if in_fence:
             paragraphs.append(raw)
             continue
+        if in_math:
+            paragraphs[-1] = paragraphs[-1] + "\n" + raw
+            if "$$" in stripped:
+                in_math = False
+            continue
         if stripped.startswith("$$"):
             flush_buf()
-            if stripped.endswith("$$") and len(stripped) > 4:
+            if stripped.find("$$", 2) != -1:
+                paragraphs.append(raw)
+            elif any("$$" in rl for rl in raw_lines[idx + 1 :]):
+                in_math = True
                 paragraphs.append(raw)
             else:
-                in_math = not in_math
                 paragraphs.append(raw)
-            continue
-        if in_math:
-            paragraphs.append(raw)
-            if stripped.endswith("$$"):
-                in_math = False
             continue
         if not stripped:
             flush_buf()
@@ -1058,6 +1328,415 @@ def _read_raw_page_txt(raw_pages_dir: Path | None, page_num: int) -> str:
     return ""
 
 
+def _tokenize_page_items(page_md: str) -> list[dict]:
+    """将单页/单节清理后的 Markdown 拆分为有序块级词元，供逻辑配对引擎使用。"""
+    lines = page_md.splitlines()
+    n = len(lines)
+    i = 0
+    items: list[dict] = []
+
+    while i < n:
+        ln = lines[i]
+        s = ln.strip()
+        if not s:
+            i += 1
+            continue
+
+        # 围栏代码块
+        fm = FENCE_START_RE.match(ln)
+        if fm:
+            fchar = fm.group(1)[0]
+            flen = len(fm.group(1))
+            f_lines = [ln]
+            i += 1
+            while i < n:
+                f_lines.append(lines[i])
+                st = lines[i].strip()
+                if len(st) >= flen and set(st) == {fchar}:
+                    i += 1
+                    break
+                i += 1
+            items.append({"type": "fence", "md": "\n".join(f_lines)})
+            continue
+
+        # 引用块（英文原段）
+        if s.startswith(">"):
+            q_raw: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_raw.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            joined_q = _join_quote_lines(q_raw)
+            if joined_q:
+                items.append(
+                    {
+                        "type": "quote",
+                        "md": joined_q,
+                        "caption_key": _extract_caption_start_key(joined_q),
+                    }
+                )
+            continue
+
+        # 标题
+        hm = HEADING_RE.match(ln)
+        if hm:
+            items.append(
+                {
+                    "type": "heading",
+                    "md": ln,
+                    "level": len(hm.group(1)),
+                    "text": hm.group(2).strip(),
+                }
+            )
+            i += 1
+            continue
+
+        # 分隔线
+        if HR_RE.match(ln):
+            items.append({"type": "hr", "md": ln})
+            i += 1
+            continue
+
+        # 独立图片（吸收紧邻的 0 或 1 空行后的斜体图/表注或独立插图页引导句）
+        im = STANDALONE_IMG_RE.match(ln)
+        if im:
+            cap_raw: str | None = None
+            fig_lines = [ln]
+            next_idx = i + 1
+            if next_idx < n and not lines[next_idx].strip():
+                if next_idx + 1 < n and FIG_CAPTION_LINE_RE.match(lines[next_idx + 1]):
+                    next_idx += 1
+            if next_idx < n:
+                cm = FIG_CAPTION_LINE_RE.match(lines[next_idx])
+                if cm:
+                    cap_raw = cm.group(1) or cm.group(2)
+                    fig_lines.append(lines[next_idx])
+                    i = next_idx + 1
+                else:
+                    i += 1
+            else:
+                i += 1
+            items.append(
+                {
+                    "type": "figure",
+                    "md": "\n".join(fig_lines),
+                    "fig_key": _extract_fig_key_from_md(im.group(1), im.group(2), cap_raw),
+                }
+            )
+            continue
+
+        # 独立显示公式块 $$...$$（兼容同行尾注如 `$$...$$ (1)`，遇块边界即止防未闭合 `$$` 跨块吞没后文）
+        if s.startswith("$$"):
+            if s.find("$$", 2) != -1:
+                items.append({"type": "math", "md": ln})
+                i += 1
+                continue
+            j = i + 1
+            found_close = -1
+            while j < n:
+                cand_ln = lines[j]
+                cand_s = cand_ln.strip()
+                if (
+                    not cand_s
+                    or cand_ln.lstrip().startswith(">")
+                    or HEADING_RE.match(cand_ln)
+                    or FENCE_START_RE.match(cand_ln)
+                    or STANDALONE_IMG_RE.match(cand_ln)
+                    or HR_RE.match(cand_ln)
+                ):
+                    break
+                if "$$" in cand_ln:
+                    found_close = j
+                    break
+                j += 1
+            if found_close != -1:
+                items.append({"type": "math", "md": "\n".join(lines[i : found_close + 1])})
+                i = found_close + 1
+                continue
+            items.append({"type": "para", "md": ln})
+            i += 1
+            continue
+
+        # GFM 管道表格
+        if "|" in ln and i + 1 < n and TABLE_SEP_RE.match(lines[i + 1]):
+            t_rows = [ln, lines[i + 1]]
+            j = i + 2
+            while j < n and lines[j].strip() and "|" in lines[j]:
+                t_rows.append(lines[j])
+                j += 1
+            items.append({"type": "table", "md": "\n".join(t_rows)})
+            i = j
+            continue
+
+        # 列表
+        if LIST_ITEM_RE.match(ln):
+            l_lines: list[str] = []
+            while i < n:
+                cur_ln = lines[i]
+                if not cur_ln.strip():
+                    if i + 1 < n and LIST_ITEM_RE.match(lines[i + 1]):
+                        l_lines.append(cur_ln)
+                        i += 1
+                        continue
+                    break
+                if LIST_ITEM_RE.match(cur_ln):
+                    l_lines.append(cur_ln)
+                    i += 1
+                    continue
+                if (
+                    HEADING_RE.match(cur_ln)
+                    or HR_RE.match(cur_ln)
+                    or STANDALONE_IMG_RE.match(cur_ln)
+                    or FENCE_START_RE.match(cur_ln)
+                    or cur_ln.lstrip().startswith(">")
+                    or cur_ln.strip().startswith("$$")
+                ):
+                    break
+                l_lines.append(cur_ln)
+                i += 1
+            items.append({"type": "list", "md": "\n".join(l_lines)})
+            continue
+
+        # 编号参考文献 `[N] ...`
+        if REF_ENTRY_LINE_RE.match(ln):
+            r_lines = [ln]
+            i += 1
+            while i < n:
+                nxt = lines[i]
+                nxt_s = nxt.strip()
+                if (
+                    not nxt_s
+                    or REF_ENTRY_LINE_RE.match(nxt)
+                    or HEADING_RE.match(nxt)
+                    or HR_RE.match(nxt)
+                    or STANDALONE_IMG_RE.match(nxt)
+                    or FENCE_START_RE.match(nxt)
+                    or LIST_ITEM_RE.match(nxt)
+                    or nxt.lstrip().startswith(">")
+                    or nxt_s.startswith("$$")
+                ):
+                    break
+                r_lines.append(nxt)
+                i += 1
+            items.append({"type": "ref_entry", "md": "\n".join(r_lines)})
+            continue
+
+        # 普通段落
+        p_lines: list[str] = []
+        while i < n:
+            cur_ln = lines[i]
+            cur_s = cur_ln.strip()
+            if not cur_s:
+                break
+            if (
+                HEADING_RE.match(cur_ln)
+                or HR_RE.match(cur_ln)
+                or STANDALONE_IMG_RE.match(cur_ln)
+                or FENCE_START_RE.match(cur_ln)
+                or LIST_ITEM_RE.match(cur_ln)
+                or REF_ENTRY_LINE_RE.match(cur_ln)
+                or cur_ln.lstrip().startswith(">")
+                or cur_s.startswith("$$")
+            ):
+                break
+            if "|" in cur_ln and i + 1 < n and TABLE_SEP_RE.match(lines[i + 1]):
+                break
+            p_lines.append(cur_ln)
+            i += 1
+        items.append({"type": "para", "md": "\n".join(p_lines)})
+
+    return items
+
+
+def _split_tracks_paired(
+    page_md: str,
+    *,
+    scope_prefix: str,
+    is_refs_only: bool,
+    is_figure_only: bool = False,
+    initial_in_refs: bool = False,
+    page_num: int | None,
+    raw_pages_dir: Path | None,
+) -> tuple[list[dict], str, str, bool, bool, bool]:
+    """按逻辑块单元拆分左右轨道并分配一致 data-pair-id 与 refs 状态。
+
+    返回 (units, en_md, cn_md, en_is_raw, has_quotes, final_in_refs)。
+    每个 unit 结构：
+      {"pair_id": str, "en_chunks": [(md, in_refs)], "cn_chunks": [(md, in_refs)], ...}
+    """
+    items = _tokenize_page_items(page_md)
+    in_refs = bool(is_refs_only or (initial_in_refs and not is_figure_only))
+    units: list[dict] = []
+    active_quote_unit: dict | None = None
+    lookahead_fig_unit: dict | None = None
+    has_quotes = False
+    seq = 0
+
+    def new_unit() -> dict:
+        nonlocal seq
+        seq += 1
+        u = {
+            "pair_id": f"{scope_prefix}-u{seq:03d}",
+            "en_chunks": [],
+            "cn_chunks": [],
+            "en_caption_key": None,
+            "has_cn_text": False,
+        }
+        units.append(u)
+        return u
+
+    for idx, item in enumerate(items):
+        itype = item["type"]
+
+        if itype == "heading":
+            md_s = item["md"].strip()
+            if REFS_HEAD_RE.match(md_s):
+                in_refs = True
+            elif POST_REFS_HEAD_RE.match(md_s) or item["level"] <= 2:
+                in_refs = False
+            active_quote_unit = None
+            lookahead_fig_unit = None
+            u = new_unit()
+            u["cn_chunks"].append((item["md"], False))
+            en_h = _extract_english_heading(item["md"])
+            if en_h:
+                u["en_chunks"].append((en_h, False))
+            continue
+
+        if itype == "hr":
+            active_quote_unit = None
+            lookahead_fig_unit = None
+            u = new_unit()
+            u["cn_chunks"].append((item["md"], False))
+            continue
+
+        if itype == "quote":
+            has_quotes = True
+            if in_refs and POST_REFS_HEAD_RE.match(item["md"].strip()):
+                in_refs = False
+            if lookahead_fig_unit is not None:
+                u = lookahead_fig_unit
+                lookahead_fig_unit = None
+            else:
+                u = new_unit()
+            u["en_chunks"].append((item["md"], in_refs))
+            if item["caption_key"] is not None:
+                u["en_caption_key"] = item["caption_key"]
+            active_quote_unit = u
+            continue
+
+        if itype == "figure":
+            fig_key = item["fig_key"]
+            nxt = items[idx + 1] if idx + 1 < len(items) else None
+            nxt_is_matching_caption_q = (
+                not is_figure_only
+                and nxt is not None
+                and nxt["type"] == "quote"
+                and nxt["caption_key"] is not None
+                and (fig_key is None or nxt["caption_key"] == fig_key)
+            )
+            # 规则 ①：未配对前驱 `>`（优先防误绑：若前驱无图注编号且紧邻后继有精确匹配图注，则让位给规则 ③）
+            if active_quote_unit is not None and not active_quote_unit["has_cn_text"]:
+                prev_key = active_quote_unit["en_caption_key"]
+                rule1_ok = (
+                    prev_key is not None and (fig_key is None or prev_key == fig_key)
+                ) or (
+                    not nxt_is_matching_caption_q
+                    and (prev_key is None or fig_key is None or prev_key == fig_key)
+                )
+                if rule1_ok:
+                    active_quote_unit["cn_chunks"].append((item["md"], False))
+                    active_quote_unit["has_cn_text"] = True
+                    continue
+            # 规则 ②：前驱 `>` 已配中文但图/表编号精确匹配（如 TabS01 ↔ Table S1）
+            if (
+                active_quote_unit is not None
+                and fig_key is not None
+                and active_quote_unit["en_caption_key"] == fig_key
+            ):
+                active_quote_unit["cn_chunks"].append((item["md"], False))
+                active_quote_unit["has_cn_text"] = True
+                continue
+            # 规则 ③：同页紧邻后继图/表注 `>` 前瞻绑定
+            if nxt_is_matching_caption_q:
+                active_quote_unit = None
+                u = new_unit()
+                u["cn_chunks"].append((item["md"], False))
+                lookahead_fig_unit = u
+                continue
+            # 规则 ④：figure-only 页与跨页孤立图留空 en_chunks=[]，绝不错绑
+            active_quote_unit = None
+            lookahead_fig_unit = None
+            u = new_unit()
+            u["cn_chunks"].append((item["md"], False))
+            continue
+
+        # 其余非引用块（para / table / list / math / fence / ref_entry）
+        lookahead_fig_unit = None
+        if itype == "para":
+            md_s = item["md"].strip()
+            if not in_refs and REFS_HEAD_RE.match(md_s):
+                in_refs = True
+                active_quote_unit = None
+                u = new_unit()
+                u["cn_chunks"].append((item["md"], False))
+                continue
+            if in_refs and POST_REFS_HEAD_RE.match(md_s):
+                in_refs = False
+                active_quote_unit = None
+                u = new_unit()
+                u["cn_chunks"].append((item["md"], False))
+                continue
+
+        if active_quote_unit is not None:
+            active_quote_unit["cn_chunks"].append((item["md"], in_refs))
+            active_quote_unit["has_cn_text"] = True
+        else:
+            active_quote_unit = None
+            u = new_unit()
+            u["cn_chunks"].append((item["md"], in_refs))
+
+    # 纯参考文献页且译文全部放在 `>` 引用块导致右轨偏空时，镜像到右轨保留同 pair_id
+    cn_all_text = "\n\n".join(c for u in units for c, _ in u["cn_chunks"]).strip()
+    en_all_text = "\n\n".join(c for u in units for c, _ in u["en_chunks"]).strip()
+    if is_refs_only and len(EN_WORD_RE.findall(cn_all_text)) < 5 and en_all_text:
+        for u in units:
+            if u["en_chunks"] and not u["cn_chunks"]:
+                u["cn_chunks"] = list(u["en_chunks"])
+        cn_all_text = "\n\n".join(c for u in units for c, _ in u["cn_chunks"]).strip()
+
+    en_is_raw = False
+    if has_quotes:
+        en_md = en_all_text
+    elif is_figure_only:
+        en_md = ""
+        for u in units:
+            u["en_chunks"] = []
+    else:
+        # 页内无 `>` 时：若存在非中文块（如无 `>` 的 APA 参考文献页/节），同步镜像至左轨共享 pair_id
+        fallback_md = _extract_non_cn_fallback(page_md)
+        if fallback_md:
+            for u in units:
+                if u["en_chunks"]:
+                    continue
+                for c_md, c_refs in u["cn_chunks"]:
+                    fb_piece = _extract_non_cn_fallback(c_md)
+                    if fb_piece:
+                        u["en_chunks"].append((fb_piece, c_refs))
+            en_md = "\n\n".join(c for u in units for c, _ in u["en_chunks"]).strip() or fallback_md
+        elif page_num is not None:
+            raw_txt = _read_raw_page_txt(raw_pages_dir, page_num)
+            if raw_txt:
+                en_md = raw_txt
+                en_is_raw = True
+            else:
+                en_md = en_all_text
+        else:
+            en_md = en_all_text
+
+    final_in_refs = initial_in_refs if is_figure_only else in_refs
+    return units, en_md, cn_all_text, en_is_raw, has_quotes, final_in_refs
+
+
 def _split_tracks(
     page_md: str,
     *,
@@ -1066,88 +1745,15 @@ def _split_tracks(
     page_num: int | None,
     raw_pages_dir: Path | None,
 ) -> tuple[str, str, bool, bool]:
-    """拆分单页/单节 Markdown 为 (en_md, cn_md, en_is_raw_txt, has_quotes)。"""
-    lines = page_md.splitlines()
-    n = len(lines)
-    i = 0
-    en_parts: list[str] = []
-    cn_parts: list[str] = []
-    has_quotes = False
-
-    while i < n:
-        ln = lines[i]
-        s = ln.strip()
-        if not s:
-            if cn_parts and cn_parts[-1] != "":
-                cn_parts.append("")
-            i += 1
-            continue
-
-        # 引用块 -> 左轨
-        if s.startswith(">"):
-            has_quotes = True
-            q_raw: list[str] = []
-            while i < n and lines[i].strip().startswith(">"):
-                q_raw.append(re.sub(r"^\s*>\s?", "", lines[i]))
-                i += 1
-            joined_q = _join_quote_lines(q_raw)
-            if joined_q:
-                en_parts.append(joined_q)
-            continue
-
-        # 围栏代码块（保护内部可能的 `>` 或 `#`）
-        if FENCE_START_RE.match(ln):
-            fence_m = FENCE_START_RE.match(ln)
-            fchar = fence_m.group(1)[0]
-            flen = len(fence_m.group(1))
-            cn_parts.append(ln)
-            i += 1
-            while i < n:
-                cn_parts.append(lines[i])
-                st = lines[i].strip()
-                if len(st) >= flen and set(st) == {fchar}:
-                    i += 1
-                    break
-                i += 1
-            continue
-
-        # 标题 -> 右轨全留，左轨提取英文部分
-        if HEADING_RE.match(ln):
-            cn_parts.append(ln)
-            en_h = _extract_english_heading(ln)
-            if en_h:
-                en_parts.append(en_h)
-            i += 1
-            continue
-
-        cn_parts.append(ln)
-        i += 1
-
-    cn_md = "\n".join(cn_parts).strip()
-
-    # 若为纯参考文献页且译文全都放在 > 引用块中导致右轨偏空，把原文参考文献透传到右轨展示
-    if is_refs_only and len(EN_WORD_RE.findall(cn_md)) < 5 and en_parts:
-        cn_md = "\n\n".join(en_parts).strip()
-
-    en_is_raw = False
-    if has_quotes:
-        en_md = "\n\n".join(en_parts).strip()
-    elif is_figure_only:
-        en_md = ""
-    else:
-        fallback_md = _extract_non_cn_fallback(page_md)
-        if fallback_md:
-            en_md = fallback_md
-        elif page_num is not None:
-            raw_txt = _read_raw_page_txt(raw_pages_dir, page_num)
-            if raw_txt:
-                en_md = raw_txt
-                en_is_raw = True
-            else:
-                en_md = "\n\n".join(en_parts).strip()
-        else:
-            en_md = "\n\n".join(en_parts).strip()
-
+    """兼容旧接口：拆分单页/单节 Markdown 为 (en_md, cn_md, en_is_raw_txt, has_quotes)。"""
+    _, en_md, cn_md, en_is_raw, has_quotes, _ = _split_tracks_paired(
+        page_md,
+        scope_prefix=f"p{page_num}" if page_num is not None else "sec",
+        is_refs_only=is_refs_only,
+        is_figure_only=is_figure_only,
+        page_num=page_num,
+        raw_pages_dir=raw_pages_dir,
+    )
     return en_md, cn_md, en_is_raw, has_quotes
 
 
@@ -1245,9 +1851,14 @@ def _strip_leading_title_preamble(preamble: str, title: str) -> str:
     return cleaned
 
 
-def _split_unpaged_sections(text: str) -> list[tuple[str, str]]:
-    """无分页标记时，按顶层 `#` / `##` 标题切分为逻辑章节列表 `[(sec_title, body_md)]`。"""
-    cleaned = _strip_comments_outside_fences(text).strip()
+def _split_unpaged_sections(text: str, title: str = "") -> list[tuple[str, str]]:
+    """无分页标记时，剥离 merge_verify 注入的重复 H1 并按顶层 `#` / `##` 切分逻辑章节。
+
+    若论文真实总标题 H1 后紧接 `##`（无正文），保留该真实 H1 于首节头部供审读与批注，
+    彻底消除空壳第 1 节、`+1` 错位及真实总标题被吞问题。
+    """
+    no_injected = _strip_injected_header_h1(text, title)
+    cleaned = _strip_comments_outside_fences(no_injected).strip()
     if not cleaned:
         return []
 
@@ -1255,6 +1866,7 @@ def _split_unpaged_sections(text: str) -> list[tuple[str, str]]:
     sections: list[tuple[str, list[str]]] = []
     cur_title = ""
     cur_lines: list[str] = []
+    pending_h1_lines: list[str] = []
     in_fence = False
     fchar, flen = "", 0
 
@@ -1269,17 +1881,23 @@ def _split_unpaged_sections(text: str) -> list[tuple[str, str]]:
                 continue
             hm = re.match(r"^(#{1,2})\s+(.+?)\s*#*\s*$", ln)
             if hm:
-                has_body = any(l.strip() for l in cur_lines[1:])
-                is_empty_h1_before_h2 = (
-                    cur_lines
-                    and re.match(r"^#\s+", cur_lines[0])
-                    and not has_body
-                    and hm.group(1) == "##"
+                non_empty_cur = [l for l in cur_lines if l.strip()]
+                is_empty_h1 = bool(non_empty_cur) and all(
+                    bool(re.match(r"^#\s+", l)) for l in non_empty_cur
                 )
-                if cur_lines and not is_empty_h1_before_h2 and any(l.strip() for l in cur_lines):
+                if is_empty_h1:
+                    pending_h1_lines.extend(non_empty_cur)
+                    cur_lines = []
+                elif non_empty_cur:
                     sections.append((cur_title or "正文", cur_lines))
+                    cur_lines = []
+
                 cur_title = hm.group(2).strip()
-                cur_lines = [ln]
+                if pending_h1_lines:
+                    cur_lines = pending_h1_lines + ["", ln]
+                    pending_h1_lines = []
+                else:
+                    cur_lines = [ln]
                 continue
             cur_lines.append(ln)
         else:
@@ -1287,6 +1905,13 @@ def _split_unpaged_sections(text: str) -> list[tuple[str, str]]:
             st = ln.strip()
             if len(st) >= flen and set(st) == {fchar}:
                 in_fence = False
+
+    if pending_h1_lines and not cur_lines:
+        cur_lines = pending_h1_lines
+        pending_h1_lines = []
+    elif pending_h1_lines and cur_lines:
+        cur_lines = pending_h1_lines + [""] + cur_lines
+        pending_h1_lines = []
 
     if cur_lines or cur_title:
         sections.append((cur_title or "正文", cur_lines))
@@ -1507,6 +2132,21 @@ body {
 
 body.katex-offline .meta-pill.offline-katex-pill {
   display: inline-flex;
+}
+
+.meta-pill.unsaved-pill {
+  display: none;
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .meta-pill.unsaved-pill {
+  background: #422b08;
+  color: #fbbf24;
+  border-color: #d97706;
 }
 
 .toolbar-controls {
@@ -2191,9 +2831,32 @@ mark.pts-ann {
 .pts-ann.ann-bg-green { background: var(--ann-green); }
 .pts-ann.ann-bold { font-weight: 700; }
 .pts-ann.ann-underline {
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+
+/* Word 审阅删除线：红色删除线 + 浅红底纹，与 Markdown 原生 <del> 明确区分 */
+mark.pts-ann.ann-strike {
+  text-decoration-line: line-through;
+  text-decoration-color: #dc2626;
+  text-decoration-thickness: 2px;
+  background: rgba(239, 68, 68, 0.14);
+  color: #991b1b;
+}
+
+mark.pts-ann.ann-underline.ann-strike {
+  text-decoration-line: underline line-through;
+}
+
+[data-theme="dark"] mark.pts-ann.ann-strike {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+  text-decoration-color: #f87171;
+}
+
+.pts-ann.ann-has-replace {
+  border-bottom: 1.5px solid #10b981;
 }
 
 .pts-ann.ann-has-note {
@@ -2218,13 +2881,99 @@ sup.ann-note-chip {
   text-decoration: none !important;
 }
 
+sup.ann-note-chip.ann-tag-chip {
+  background: #6366f1;
+}
+
 sup.ann-note-chip:hover {
   filter: brightness(1.1);
+}
+
+span.ann-replace-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 3px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  cursor: pointer;
+  user-select: none;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: baseline;
+  text-decoration: none !important;
+}
+
+[data-theme="dark"] span.ann-replace-chip {
+  background: #064e3b;
+  color: #6ee7b7;
+  border-color: #10b981;
+}
+
+span.ann-replace-chip:hover {
+  filter: brightness(0.96);
+}
+
+span.ann-strike-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  cursor: pointer;
+  user-select: none;
+}
+
+[data-theme="dark"] span.ann-strike-badge {
+  background: #450a0a;
+  color: #fca5a5;
+  border-color: #dc2626;
+}
+
+.ann-math-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: -4px 0 8px;
+  user-select: none;
 }
 
 .math-inline.pts-ann, .math-display.pts-ann {
   border-radius: 4px;
   cursor: pointer;
+}
+
+.math-inline.pts-ann.ann-strike {
+  border: 1.5px dashed #dc2626;
+  background: rgba(239, 68, 68, 0.12);
+  text-decoration: line-through;
+  text-decoration-color: #dc2626;
+}
+
+.math-display.pts-ann.ann-strike {
+  border: 2px dashed #dc2626 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.spread-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 @keyframes annPulse {
@@ -2243,12 +2992,12 @@ sup.ann-note-chip:hover {
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  max-width: min(360px, 92vw);
-  padding: 6px 8px;
+  max-width: min(440px, 94vw);
+  padding: 7px 9px;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.2);
   user-select: none;
 }
 
@@ -2274,7 +3023,7 @@ sup.ann-note-chip:hover {
   padding: 5px 8px;
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 76px;
+  max-height: 110px;
   overflow-y: auto;
 }
 
@@ -2294,9 +3043,43 @@ sup.ann-note-chip:hover {
   display: flex;
 }
 
-.ann-note-input {
+.ann-field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ann-tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ann-tag-btn {
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--ink);
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.ann-tag-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ann-tag-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.ann-replace-input, .ann-note-input {
   width: 100%;
-  min-width: 260px;
+  min-width: min(280px, 80vw);
   box-sizing: border-box;
   resize: vertical;
   padding: 6px 8px;
@@ -2310,7 +3093,7 @@ sup.ann-note-chip:hover {
   user-select: text;
 }
 
-.ann-note-input:focus {
+.ann-replace-input:focus, .ann-note-input:focus {
   outline: none;
   border-color: var(--accent);
 }
@@ -2559,6 +3342,174 @@ body.ann-open .ann-drawer {
   font-weight: 700;
 }
 
+.ann-strike-pill {
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  font-weight: 700;
+}
+
+.ann-replace-pill {
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  font-weight: 700;
+}
+
+.ann-kind-pill {
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.ann-tag-pill {
+  font-size: 10.5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .ann-strike-pill { background: #450a0a; color: #fca5a5; border-color: #dc2626; }
+[data-theme="dark"] .ann-replace-pill { background: #064e3b; color: #6ee7b7; border-color: #10b981; }
+[data-theme="dark"] .ann-tag-pill { background: #1e1b4b; color: #c7d2fe; border-color: #4338ca; }
+
+.ann-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ann-item-diff {
+  margin-top: 3px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  border-left: 3px solid #10b981;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #065f46;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+[data-theme="dark"] .ann-item-diff {
+  background: #064e3b;
+  color: #a7f3d0;
+}
+
+.ann-gc-card {
+  border-left: 3px solid #f59e0b;
+}
+
+.ann-section-divider {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 2px 2px;
+  border-bottom: 1px dashed var(--border);
+}
+
+/* General Comment Modal */
+.gc-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  background: rgba(15, 23, 42, 0.45);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.gc-backdrop.open {
+  display: flex;
+}
+
+.gc-modal {
+  width: min(540px, 95vw);
+  max-height: 85vh;
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.gc-modal-body {
+  padding: 12px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gc-existing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gc-existing-item {
+  border: 1px solid var(--border);
+  border-left: 3px solid #f59e0b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--code-bg);
+  color: var(--ink);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gc-existing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.gc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.gc-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .ann-item-actions {
   display: inline-flex;
   align-items: center;
@@ -2613,10 +3564,10 @@ body.ann-open .ann-drawer {
 
 /* Print / PDF */
 @media print {
-  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, .ann-tooltip, #btn-ann, .lightbox, .btn-toggle-left {
+  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, .ann-tooltip, .gc-backdrop, #btn-ann, #btn-doc-comment, #unsaved-pill, .lightbox, .btn-toggle-left, .btn-sec-comment {
     display: none !important;
   }
-  .pts-ann, sup.ann-note-chip {
+  .pts-ann, sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -2652,16 +3603,28 @@ JS_TEMPLATE = r"""
 (function () {
   "use strict";
 
+  function init() {
   // 在任何 DOM 变更（KaTeX 渲染、标注包裹、主题同步）前捕获纯净初始 HTML 快照
   var INITIAL_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
   var cfgEl = document.getElementById("reader-config");
   var cfg = cfgEl ? JSON.parse(cfgEl.textContent || "{}") : {};
   var pages = cfg.pages || [];
+  var isPaged = cfg.paged !== false;
   var mode = cfg.mode || "bilingual";
   var hasAnyPageImg = !!cfg.hasAnyPageImg;
   var docId = cfg.docId || "default";
+  var seriesId = cfg.seriesId || "";
+  var contentHash = cfg.contentHash || "";
   var docStem = cfg.docStem || "document";
+  var sectionMap = (cfg.sectionMap && typeof cfg.sectionMap === "object") ? cfg.sectionMap : {};
+  var sectionLabels = (cfg.sectionLabels && typeof cfg.sectionLabels === "object") ? cfg.sectionLabels : {};
+
+  function formatLocLabel(page) {
+    if (!page || page <= 0) return "前置说明";
+    if (isPaged) return "第 " + page + " 页";
+    return sectionLabels[String(page)] || ("第 " + page + " 节");
+  }
 
   var state = {
     view: cfg.initialView || "both",
@@ -2677,7 +3640,12 @@ JS_TEMPLATE = r"""
     try { return window.localStorage.getItem(k); } catch (e) { return null; }
   }
   function safeStorageSet(k, v) {
-    try { window.localStorage.setItem(k, v); } catch (e) {}
+    try {
+      window.localStorage.setItem(k, v);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   // 读取 URL 查询参数（优先级高于本地记忆）
@@ -3095,6 +4063,7 @@ JS_TEMPLATE = r"""
             { left: "$$", right: "$$", display: true },
             { left: "$", right: "$", display: false }
           ],
+          ignoredClasses: ["ann-note-chip", "ann-replace-chip", "ann-strike-badge", "ann-math-chips"],
           throwOnError: false,
           strict: false
         });
@@ -3116,24 +4085,203 @@ JS_TEMPLATE = r"""
   }
 
   // -------------------------------------------------------------------------
-  // 划词高亮、格式标注、侧边目录与纯净快照保存引擎
+  // Word 式审阅标注、章节/全文总评、人机解耦 AI 修订包与纯净快照保存引擎 (v2)
   // -------------------------------------------------------------------------
   var ANN_COLORS = ["yellow", "blue", "red", "green"];
-  var ANN_STORAGE_KEY = "pts_ann_v1_" + docId;
+  var QUICK_TAGS = ["改写", "错别字", "核数", "图注", "引文", "删减", "译文"];
+  var BLOCK_KIND_LABELS = {
+    body: "正文",
+    heading: "标题",
+    figcaption: "图注/表注",
+    table: "表格",
+    math: "公式",
+    refs: "参考文献"
+  };
+  var BLOCK_KIND_PRIORITY = {
+    figcaption: 6,
+    table: 5,
+    math: 4,
+    refs: 3,
+    heading: 2,
+    body: 1
+  };
+  var ANN_STORAGE_KEY = "pts_ann_v2_" + docId;
+  var ANN_LEGACY_STORAGE_KEY = "pts_ann_v1_" + docId;
+  var ANN_EXPORTED_KEY = "pts_ann_exported_" + docId;
   var ANN_POPUP_KEY = "pts_ann_auto_popup";
   var annState = {
     annotations: [],
+    generalComments: [],
     savedAt: 0,
+    embeddedSavedAt: 0,
+    lastExportedAt: parseInt(safeStorageGet(ANN_EXPORTED_KEY) || "0", 10) || 0,
+    storageQuotaError: false,
     filter: "all",
     autoPopup: safeStorageGet(ANN_POPUP_KEY) !== "0",
+    includeHighlightsInExport: false,
     pendingSel: null,
     activeMarkId: null,
     lastAppliedId: null,
-    noteEditingId: null
+    noteEditingId: null,
+    draftSel: null,
+    editorTags: [],
+    editorColor: "",
+    editorBold: false,
+    editorUnderline: false,
+    editorStrike: false,
+    gcModalLevel: "doc",
+    gcModalPage: 0,
+    gcEditId: null,
+    gcTags: []
   };
 
   function makeAnnId() {
     return "ann_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function makeGcId() {
+    return "gc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeAttrVal(v) {
+    var s = String(v == null ? "" : v);
+    if (window.CSS && typeof window.CSS.escape === "function") {
+      return window.CSS.escape(s);
+    }
+    return s
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\a ")
+      .replace(/\r/g, "\\d ")
+      .replace(/\t/g, "\\9 ")
+      .replace(/\0/g, "\ufffd");
+  }
+
+  function findScopeEl(scopeId) {
+    if (!scopeId) return null;
+    try {
+      return document.querySelector('[data-ann-scope="' + escapeAttrVal(scopeId) + '"]');
+    } catch (e) {
+      var all = document.querySelectorAll("[data-ann-scope]");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].getAttribute("data-ann-scope") === String(scopeId)) return all[i];
+      }
+      return null;
+    }
+  }
+
+  function findMarkEl(scopeEl, annId) {
+    if (!scopeEl || !annId) return null;
+    try {
+      var direct = scopeEl.querySelector('[data-ann-id="' + escapeAttrVal(annId) + '"]');
+      if (direct) return direct;
+    } catch (e) {}
+    var allM = scopeEl.querySelectorAll(".pts-ann");
+    for (var i = 0; i < allM.length; i++) {
+      if (allM[i].getAttribute("data-ann-id") === String(annId)) return allM[i];
+      if ((allM[i].getAttribute("data-ann-ids") || "").split(",").indexOf(String(annId)) !== -1) {
+        return allM[i];
+      }
+    }
+    return null;
+  }
+
+  function normTags(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var t = String(raw[i] || "").trim();
+      if (t && !seen[t]) {
+        seen[t] = true;
+        out.push(t);
+      }
+    }
+    return out;
+  }
+
+  function isActionable(a) {
+    if (!a) return false;
+    return !!(
+      a.strike ||
+      (a.replace && a.replace.trim()) ||
+      (a.note && a.note.trim()) ||
+      (Array.isArray(a.tags) && a.tags.length > 0)
+    );
+  }
+
+  function hasVisualOrAction(a) {
+    if (!a) return false;
+    return !!(a.color || a.bold || a.underline || isActionable(a));
+  }
+
+  function describeActionTypes(a) {
+    var acts = [];
+    if (a.strike) acts.push("标删");
+    if (a.replace && a.replace.trim()) acts.push("替换");
+    if (a.note && a.note.trim()) acts.push("批注");
+    if (Array.isArray(a.tags) && a.tags.length > 0 && !acts.length) acts.push("标签标记");
+    if (!acts.length) acts.push("纯阅读高亮");
+    return acts;
+  }
+
+  function normalizeAnnRecord(a) {
+    var scope = (a && typeof a.scope === "string") ? a.scope : "";
+    var parsedPage = parseInt(a && a.page !== undefined && a.page !== null ? String(a.page) : "", 10);
+    if (isNaN(parsedPage)) {
+      var pm = scope.match(/(\d+)/);
+      parsedPage = pm ? parseInt(pm[1], 10) : 0;
+    }
+    var side = (a && (a.side === "en" || a.side === "cn"))
+      ? a.side
+      : (/-en$/.test(scope) ? "en" : "cn");
+    var recId = (a && a.id && String(a.id).trim()) ? String(a.id).trim() : makeAnnId();
+    var startNum = Number(a && a.start);
+    var endNum = Number(a && a.end);
+    return Object.assign({}, a, {
+      id: recId,
+      scope: scope,
+      page: isNaN(parsedPage) ? 0 : parsedPage,
+      side: side,
+      start: isNaN(startNum) ? 0 : startNum,
+      end: isNaN(endNum) ? 0 : endNum,
+      color: ANN_COLORS.indexOf((a && a.color) || "") !== -1 ? a.color : "",
+      bold: !!(a && a.bold),
+      underline: !!(a && a.underline),
+      strike: !!(a && a.strike),
+      replace: (a && typeof a.replace === "string") ? a.replace : "",
+      note: (a && typeof a.note === "string") ? a.note : "",
+      tags: normTags(a && a.tags),
+      section: (a && typeof a.section === "string") ? a.section : "",
+      topSection: (a && typeof a.topSection === "string") ? a.topSection : "",
+      context: (a && typeof a.context === "string") ? a.context : "",
+      quote: (a && typeof a.quote === "string") ? a.quote : "",
+      blockKind: (a && typeof a.blockKind === "string") ? a.blockKind : "",
+      pairId: (a && typeof a.pairId === "string") ? a.pairId : "",
+      pairIds: (a && Array.isArray(a.pairIds)) ? a.pairIds.filter(Boolean) : ((a && a.pairId) ? [a.pairId] : []),
+      pairEn: (a && typeof a.pairEn === "string") ? a.pairEn : "",
+      pairCn: (a && typeof a.pairCn === "string") ? a.pairCn : "",
+      createdAt: (a && typeof a.createdAt === "number") ? a.createdAt : Date.now(),
+      updatedAt: (a && typeof a.updatedAt === "number") ? a.updatedAt : Date.now()
+    });
+  }
+
+  function normalizeGcRecord(gc) {
+    var lvl = gc && gc.level === "section" ? "section" : "doc";
+    var pg = lvl === "section" ? (parseInt(gc.page || "0", 10) || 0) : 0;
+    return {
+      id: (gc && gc.id) ? String(gc.id) : makeGcId(),
+      level: lvl,
+      page: pg,
+      locationLabel: (gc && typeof gc.locationLabel === "string" && gc.locationLabel.trim())
+        ? gc.locationLabel.trim()
+        : (lvl === "doc" ? "全文" : formatLocLabel(pg)),
+      section: (gc && typeof gc.section === "string") ? gc.section.trim() : "",
+      tags: normTags(gc && gc.tags),
+      note: (gc && typeof gc.note === "string") ? gc.note.trim() : "",
+      createdAt: (gc && typeof gc.createdAt === "number") ? gc.createdAt : Date.now(),
+      updatedAt: (gc && typeof gc.updatedAt === "number") ? gc.updatedAt : Date.now()
+    };
   }
 
   function shouldSkipAnnEl(el) {
@@ -3146,7 +4294,10 @@ JS_TEMPLATE = r"""
       el.classList.contains("refs-passthrough-head") ||
       el.classList.contains("empty-note") ||
       el.classList.contains("broken-img-hint") ||
-      el.classList.contains("ann-note-chip")
+      el.classList.contains("ann-note-chip") ||
+      el.classList.contains("ann-replace-chip") ||
+      el.classList.contains("ann-strike-badge") ||
+      el.classList.contains("ann-math-chips")
     ) {
       return true;
     }
@@ -3155,6 +4306,10 @@ JS_TEMPLATE = r"""
   }
 
   function getMathReadableText(el) {
+    if (el && el.getAttribute) {
+      var dtex = el.getAttribute("data-tex");
+      if (dtex && dtex.trim()) return dtex.trim();
+    }
     var ann = el && el.querySelector ? el.querySelector('annotation[encoding="application/x-tex"]') : null;
     if (ann && ann.textContent) {
       var tex = ann.textContent.trim();
@@ -3193,8 +4348,7 @@ JS_TEMPLATE = r"""
     return { units: units, totalLen: offset };
   }
 
-  function buildQuoteFromUnits(units, start, end, maxLen) {
-    var limit = maxLen || 260;
+  function buildQuoteFromUnits(units, start, end) {
     var parts = [];
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
@@ -3207,55 +4361,285 @@ JS_TEMPLATE = r"""
         parts.push((u.node.nodeValue || "").slice(s, e));
       }
     }
-    return parts.join("").replace(/\s+/g, " ").trim().slice(0, limit);
+    return parts.join("").replace(/\s+/g, " ").trim();
   }
 
   function buildContextFromUnits(units, totalLen, start, end, padChars) {
-    var pad = padChars || 45;
+    var pad = padChars || 60;
     var bStart = Math.max(0, start - pad);
     var aEnd = Math.min(totalLen, end + pad);
-    var before = start > bStart ? buildQuoteFromUnits(units, bStart, start, 120) : "";
-    var mid = buildQuoteFromUnits(units, start, end, 320);
-    var after = aEnd > end ? buildQuoteFromUnits(units, end, aEnd, 120) : "";
+    var before = start > bStart ? buildQuoteFromUnits(units, bStart, start) : "";
+    var mid = buildQuoteFromUnits(units, start, end);
+    var after = aEnd > end ? buildQuoteFromUnits(units, end, aEnd) : "";
     return (bStart > 0 ? "……" : "") + before + "【" + mid + "】" + after + (aEnd < totalLen ? "……" : "");
   }
 
-  function findNearestSectionHeading(scopeEl, startOffset) {
-    if (!scopeEl) return "";
-    var headings = scopeEl.querySelectorAll("h1, h2, h3, h4");
-    var info = collectScopeUnits(scopeEl);
-    var found = "";
-    for (var i = 0; i < headings.length; i++) {
-      var h = headings[i];
-      var hOffset = 0;
-      for (var j = 0; j < info.units.length; j++) {
-        var tgt = info.units[j].node || info.units[j].el;
-        if (h.contains(tgt)) {
-          hOffset = info.units[j].start;
-          break;
+  function extractInlineReadable(node) {
+    if (!node) return "";
+    if (node.nodeType === 3) return node.nodeValue || "";
+    if (node.nodeType !== 1) return "";
+    if (shouldSkipAnnEl(node)) return "";
+    if (node.classList.contains("math-inline") || node.classList.contains("math-display")) {
+      return getMathReadableText(node);
+    }
+    if (node.tagName === "BR") return "\n";
+    var out = [];
+    for (var i = 0; i < node.childNodes.length; i++) {
+      out.push(extractInlineReadable(node.childNodes[i]));
+    }
+    return out.join("");
+  }
+
+  function extractBlockReadableText(blockEl) {
+    if (!blockEl || blockEl.nodeType !== 1) return "";
+    if (blockEl.classList.contains("math-display") || blockEl.classList.contains("math-inline")) {
+      return getMathReadableText(blockEl);
+    }
+    var tableEl = blockEl.tagName === "TABLE"
+      ? blockEl
+      : (blockEl.classList.contains("table-wrap") ? blockEl.querySelector("table") : null);
+    if (tableEl) {
+      var rows = tableEl.querySelectorAll("tr");
+      var rowTexts = [];
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].querySelectorAll("th, td");
+        var cellTexts = [];
+        for (var c = 0; c < cells.length; c++) {
+          cellTexts.push(extractInlineReadable(cells[c]).replace(/\s+/g, " ").trim());
+        }
+        if (cellTexts.length) rowTexts.push(cellTexts.join(" | "));
+      }
+      return rowTexts.join("\n").trim();
+    }
+    if (blockEl.tagName === "FIGURE") {
+      var fc = blockEl.querySelector("figcaption");
+      var fcTxt = fc ? extractInlineReadable(fc).replace(/\s+/g, " ").trim() : "";
+      if (fcTxt) return fcTxt;
+      var im = blockEl.querySelector("img");
+      return im && im.alt ? im.alt.trim() : "[插图]";
+    }
+    if (blockEl.tagName === "UL" || blockEl.tagName === "OL") {
+      var lis = blockEl.querySelectorAll("li");
+      if (lis.length) {
+        var liTexts = [];
+        for (var l = 0; l < lis.length; l++) {
+          if (lis[l].parentNode === blockEl) {
+            liTexts.push("- " + extractInlineReadable(lis[l]).replace(/\s+/g, " ").trim());
+          }
+        }
+        if (liTexts.length) return liTexts.join("\n");
+      }
+    }
+    return extractInlineReadable(blockEl).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function collectPairTexts(pairIds) {
+    var enParts = [];
+    var cnParts = [];
+    for (var i = 0; i < pairIds.length; i++) {
+      var safePid = escapeAttrVal(pairIds[i]);
+      var nodes = [];
+      try {
+        nodes = document.querySelectorAll('[data-pair-id="' + safePid + '"]');
+      } catch (e) {
+        nodes = [];
+      }
+      var enBlocks = [];
+      var cnBlocks = [];
+      for (var j = 0; j < nodes.length; j++) {
+        var nd = nodes[j];
+        var sc = nd.closest ? nd.closest("[data-ann-scope]") : null;
+        var side = sc ? sc.getAttribute("data-ann-side") : "";
+        var txt = extractBlockReadableText(nd);
+        if (!txt) continue;
+        if (side === "en") enBlocks.push(txt);
+        else if (side === "cn") cnBlocks.push(txt);
+      }
+      if (enBlocks.length) enParts.push(enBlocks.join("\n\n"));
+      if (cnBlocks.length) cnParts.push(cnBlocks.join("\n\n"));
+    }
+    return {
+      pairEn: enParts.join("\n\n").trim(),
+      pairCn: cnParts.join("\n\n").trim()
+    };
+  }
+
+  function inferFallbackKind(el) {
+    if (!el || !el.closest) return "body";
+    if (el.closest("figcaption, figure")) return "figcaption";
+    if (el.closest("table, .table-wrap")) return "table";
+    if (el.closest(".math-display, .math-inline")) return "math";
+    if (el.closest(".ref-entry, .refs-body")) return "refs";
+    if (el.closest("h1, h2, h3, h4, h5, h6")) return "heading";
+    return "body";
+  }
+
+  function resolvePairAndKind(scopeEl, info, start, end) {
+    var pairIds = [];
+    var seenPid = {};
+    var kinds = [];
+    var seenKind = {};
+    var units = info ? info.units : [];
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i];
+      if (u.end <= start || u.start >= end) continue;
+      var el = u.type === "math" ? u.el : (u.node ? u.node.parentElement : null);
+      if (!el) continue;
+      var pairEl = el.closest ? el.closest("[data-pair-id]") : null;
+      if (pairEl) {
+        var pid = pairEl.getAttribute("data-pair-id");
+        if (pid && !seenPid[pid]) {
+          seenPid[pid] = true;
+          pairIds.push(pid);
         }
       }
-      if (hOffset <= startOffset) {
-        found = (h.textContent || "").replace(/\s+/g, " ").trim();
+      var k = "";
+      if (u.type === "math" && el.classList.contains("math-display")) {
+        k = "math";
+      } else {
+        var kindEl = el.closest ? el.closest("[data-block-kind]") : null;
+        k = kindEl ? (kindEl.getAttribute("data-block-kind") || "") : "";
+        if (!k) k = inferFallbackKind(el);
+      }
+      if (k && !seenKind[k]) {
+        seenKind[k] = true;
+        kinds.push(k);
       }
     }
-    if (found) return found;
+    var primaryKind = "body";
+    if (kinds.length === 1) {
+      primaryKind = kinds[0];
+    } else if (kinds.length > 1) {
+      var bestScore = -1;
+      for (var ki = 0; ki < kinds.length; ki++) {
+        var sc = BLOCK_KIND_PRIORITY[kinds[ki]] || 0;
+        if (sc > bestScore) {
+          bestScore = sc;
+          primaryKind = kinds[ki];
+        }
+      }
+    }
+    var paired = pairIds.length ? collectPairTexts(pairIds) : { pairEn: "", pairCn: "" };
+    return {
+      pairId: pairIds.length ? pairIds[0] : "",
+      pairIds: pairIds,
+      blockKind: primaryKind,
+      pairEn: paired.pairEn,
+      pairCn: paired.pairCn
+    };
+  }
 
-    var curPage = parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10);
+  function findNearestSectionHeadings(scopeEl, startOffset) {
+    if (!scopeEl) return { section: "", topSection: "" };
+    function scanSide(targetScope, useOffsetLimit) {
+      var sec = "";
+      var topSec = "";
+      if (targetScope) {
+        var headings = targetScope.querySelectorAll("h1, h2, h3, h4, h5, h6");
+        var info = useOffsetLimit ? collectScopeUnits(targetScope) : null;
+        for (var i = 0; i < headings.length; i++) {
+          var h = headings[i];
+          var hText = extractInlineReadable(h).replace(/\s+/g, " ").trim();
+          if (!hText) continue;
+          if (useOffsetLimit && info) {
+            var hOffset = -1;
+            for (var j = 0; j < info.units.length; j++) {
+              var tgt = info.units[j].node || info.units[j].el;
+              if (h.contains(tgt)) {
+                hOffset = info.units[j].start;
+                break;
+              }
+            }
+            if (hOffset === -1 || hOffset > startOffset) continue;
+          }
+          sec = hText;
+          if (h.tagName === "H1" || h.tagName === "H2") {
+            topSec = hText;
+          }
+        }
+      }
+      if (sec && topSec) return { section: sec, topSection: topSec };
+
+      var curPage = targetScope ? parseInt(targetScope.getAttribute("data-ann-page") || "0", 10) : 0;
+      var side = targetScope ? (targetScope.getAttribute("data-ann-side") || "cn") : "cn";
+      var allScopes = document.querySelectorAll('[data-ann-scope][data-ann-side="' + side + '"]');
+      var prevSec = "";
+      var prevTop = "";
+      for (var k = 0; k < allScopes.length; k++) {
+        var sc = allScopes[k];
+        if (sc === targetScope) break;
+        var scPage = parseInt(sc.getAttribute("data-ann-page") || "0", 10);
+        if (curPage > 0 && scPage > curPage) break;
+        var hs = sc.querySelectorAll("h1, h2, h3, h4, h5, h6");
+        for (var hi = 0; hi < hs.length; hi++) {
+          var txt = extractInlineReadable(hs[hi]).replace(/\s+/g, " ").trim();
+          if (!txt) continue;
+          prevSec = txt;
+          if (hs[hi].tagName === "H1" || hs[hi].tagName === "H2") {
+            prevTop = txt;
+          }
+        }
+      }
+      return {
+        section: sec || prevSec,
+        topSection: topSec || prevTop
+      };
+    }
+
+    var res = scanSide(scopeEl, true);
     var side = scopeEl.getAttribute("data-ann-side") || "cn";
-    var allScopes = document.querySelectorAll('[data-ann-scope][data-ann-side="' + side + '"]');
-    var lastPrev = "";
-    for (var k = 0; k < allScopes.length; k++) {
-      var sc = allScopes[k];
-      if (sc === scopeEl) break;
-      var scPage = parseInt(sc.getAttribute("data-ann-page") || "0", 10);
-      if (curPage > 0 && scPage > curPage) break;
-      var hs = sc.querySelectorAll("h1, h2, h3, h4");
-      if (hs.length) {
-        lastPrev = (hs[hs.length - 1].textContent || "").replace(/\s+/g, " ").trim();
+    if ((!res.section || !res.topSection) && side === "en") {
+      var scopeId = scopeEl.getAttribute("data-ann-scope") || "";
+      var cnScopeId = scopeId.replace(/-en$/, "-cn");
+      var cnScopeEl = cnScopeId ? findScopeEl(cnScopeId) : null;
+      if (cnScopeEl) {
+        var cnRes = scanSide(cnScopeEl, false);
+        if (!res.section) res.section = cnRes.section;
+        if (!res.topSection) res.topSection = cnRes.topSection;
       }
     }
-    return lastPrev;
+    if (!res.topSection && res.section) {
+      res.topSection = res.section;
+    }
+    return res;
+  }
+
+  function matchSectionFile(section, topSection, locLabel) {
+    var keys = Object.keys(sectionMap || {});
+    if (!keys.length) return "";
+    var cands = [section, topSection, locLabel].map(function (s) {
+      return String(s || "").trim();
+    }).filter(Boolean);
+    if (!cands.length) return "";
+
+    for (var i = 0; i < cands.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(sectionMap, cands[i])) return sectionMap[cands[i]];
+      var cl = cands[i].toLowerCase();
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].toLowerCase() === cl) return sectionMap[keys[k]];
+      }
+    }
+    var sortedKeys = keys.slice().sort(function (a, b) { return b.length - a.length; });
+    for (var i2 = 0; i2 < cands.length; i2++) {
+      var cl2 = cands[i2].toLowerCase();
+      for (var k2 = 0; k2 < sortedKeys.length; k2++) {
+        var kl2 = sortedKeys[k2].toLowerCase();
+        if ((kl2.length >= 2 && cl2.indexOf(kl2) === 0) || (cl2.length >= 2 && kl2.indexOf(cl2) === 0)) {
+          return sectionMap[sortedKeys[k2]];
+        }
+      }
+    }
+    for (var i3 = 0; i3 < cands.length; i3++) {
+      var cl3 = cands[i3].toLowerCase();
+      if (cl3.length < 2) continue;
+      for (var k3 = 0; k3 < sortedKeys.length; k3++) {
+        var kl3 = sortedKeys[k3].toLowerCase();
+        if (kl3.length >= 2 && (cl3.indexOf(kl3) !== -1 || kl3.indexOf(cl3) !== -1)) {
+          return sectionMap[sortedKeys[k3]];
+        }
+      }
+    }
+    return "";
   }
 
   function findMathUnitAncestor(units, node, scopeEl) {
@@ -3341,7 +4725,7 @@ JS_TEMPLATE = r"""
   }
 
   function unwrapScopeMarks(scopeEl) {
-    var chips = scopeEl.querySelectorAll("sup.ann-note-chip");
+    var chips = scopeEl.querySelectorAll("sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge, .ann-math-chips");
     for (var c = 0; c < chips.length; c++) {
       if (chips[c].parentNode) chips[c].parentNode.removeChild(chips[c]);
     }
@@ -3358,7 +4742,7 @@ JS_TEMPLATE = r"""
     var mathEls = scopeEl.querySelectorAll(".math-inline.pts-ann, .math-display.pts-ann");
     for (var j = 0; j < mathEls.length; j++) {
       var mel = mathEls[j];
-      mel.classList.remove("pts-ann", "ann-bold", "ann-underline", "ann-has-note", "ann-pulse");
+      mel.classList.remove("pts-ann", "ann-bold", "ann-underline", "ann-strike", "ann-has-note", "ann-has-replace", "ann-pulse");
       ANN_COLORS.forEach(function (col) { mel.classList.remove("ann-bg-" + col); });
       mel.removeAttribute("data-ann-id");
       mel.removeAttribute("data-ann-ids");
@@ -3371,7 +4755,7 @@ JS_TEMPLATE = r"""
     var scopeId = scopeEl.getAttribute("data-ann-scope") || "";
     unwrapScopeMarks(scopeEl);
     var list = annState.annotations.filter(function (a) {
-      return a.scope === scopeId && a.end > a.start;
+      return a.scope === scopeId && a.end > a.start && hasVisualOrAction(a);
     });
     if (!list.length) return;
 
@@ -3406,25 +4790,38 @@ JS_TEMPLATE = r"""
       var color = "";
       var bold = false;
       var underline = false;
+      var strike = false;
+      var hasReplace = false;
       var hasNote = false;
+      var hasTags = false;
       var ids = [];
+      var topId = active[active.length - 1].id;
+      var topActionableId = "";
       for (var n = 0; n < active.length; n++) {
-        if (active[n].color) color = active[n].color;
-        if (active[n].bold) bold = true;
-        if (active[n].underline) underline = true;
-        if (active[n].note && active[n].note.trim()) hasNote = true;
-        ids.push(active[n].id);
+        var an = active[n];
+        if (an.color) color = an.color;
+        if (an.bold) bold = true;
+        if (an.underline) underline = true;
+        if (an.strike) strike = true;
+        if (an.replace && an.replace.trim()) hasReplace = true;
+        if (an.note && an.note.trim()) hasNote = true;
+        if (Array.isArray(an.tags) && an.tags.length > 0) hasTags = true;
+        if (isActionable(an)) topActionableId = an.id;
+        ids.push(an.id);
       }
-      if (!color && !bold && !underline && !hasNote) continue;
+      if (!color && !bold && !underline && !strike && !hasReplace && !hasNote && !hasTags) continue;
       segments.push({
         start: segStart,
         end: segEnd,
         color: color,
         bold: bold,
         underline: underline,
+        strike: strike,
+        hasReplace: hasReplace,
         hasNote: hasNote,
+        hasTags: hasTags,
         ids: ids,
-        topId: active[active.length - 1].id
+        topId: topActionableId || topId
       });
     }
     if (!segments.length) return;
@@ -3434,7 +4831,9 @@ JS_TEMPLATE = r"""
       if (seg.color) el.classList.add("ann-bg-" + seg.color);
       if (seg.bold) el.classList.add("ann-bold");
       if (seg.underline) el.classList.add("ann-underline");
-      if (seg.hasNote) el.classList.add("ann-has-note");
+      if (seg.strike) el.classList.add("ann-strike");
+      if (seg.hasReplace) el.classList.add("ann-has-replace");
+      if (seg.hasNote || seg.hasTags) el.classList.add("ann-has-note");
       el.setAttribute("data-ann-id", seg.topId);
       el.setAttribute("data-ann-ids", seg.ids.join(","));
     }
@@ -3452,6 +4851,9 @@ JS_TEMPLATE = r"""
       }
 
       var rawText = u.node.nodeValue || "";
+      if (u.node.parentNode === scopeEl && !rawText.trim()) {
+        continue;
+      }
       var frag = document.createDocumentFragment();
       var cursor = u.start;
       for (var sIdx = 0; sIdx < overlapping.length; sIdx++) {
@@ -3461,10 +4863,15 @@ JS_TEMPLATE = r"""
         if (ovStart > cursor) {
           frag.appendChild(document.createTextNode(rawText.slice(cursor - u.start, ovStart - u.start)));
         }
-        var mk = document.createElement("mark");
-        applyClasses(mk, sg);
-        mk.appendChild(document.createTextNode(rawText.slice(ovStart - u.start, ovEnd - u.start)));
-        frag.appendChild(mk);
+        var sliceStr = rawText.slice(ovStart - u.start, ovEnd - u.start);
+        if (!sliceStr.trim() && u.node.parentNode && u.node.parentNode.tagName === "DIV") {
+          frag.appendChild(document.createTextNode(sliceStr));
+        } else {
+          var mk = document.createElement("mark");
+          applyClasses(mk, sg);
+          mk.appendChild(document.createTextNode(sliceStr));
+          frag.appendChild(mk);
+        }
         cursor = ovEnd;
       }
       if (cursor < u.end) {
@@ -3477,10 +4884,10 @@ JS_TEMPLATE = r"""
 
     var nMap = noteMap || getNotedOrderMap();
     var allMarks = scopeEl.querySelectorAll(".pts-ann");
-    var notedInScope = list.filter(function (a) { return !!nMap[a.id]; }).sort(function (a, b) {
+    var actionableInScope = list.filter(isActionable).sort(function (a, b) {
       return a.end - b.end;
     });
-    notedInScope.forEach(function (a) {
+    actionableInScope.forEach(function (a) {
       var lastEl = null;
       for (var mi = 0; mi < allMarks.length; mi++) {
         var idsAttr = allMarks[mi].getAttribute("data-ann-ids") || "";
@@ -3489,16 +4896,75 @@ JS_TEMPLATE = r"""
         }
       }
       if (!lastEl || !lastEl.parentNode) return;
-      var chip = document.createElement("sup");
-      chip.className = "ann-note-chip";
-      chip.setAttribute("data-ann-id", a.id);
-      chip.setAttribute("data-note-num", String(nMap[a.id]));
-      chip.title = "点击查看/编辑批注 #" + nMap[a.id];
-      chip.textContent = "💬" + nMap[a.id];
-      if (lastEl.classList.contains("math-display")) {
-        lastEl.appendChild(chip);
+
+      var isMathDisplay = lastEl.classList.contains("math-display");
+      var chipsToInsert = [];
+
+      if (a.strike && isMathDisplay) {
+        var sBadge = document.createElement("span");
+        sBadge.className = "ann-strike-badge";
+        sBadge.setAttribute("data-ann-id", a.id);
+        sBadge.title = "点击编辑该公式删除标记";
+        sBadge.textContent = "拟删除";
+        chipsToInsert.push(sBadge);
+      }
+
+      if (a.replace && a.replace.trim()) {
+        var repTxt = a.replace.trim();
+        var rChip = document.createElement("span");
+        rChip.className = "ann-replace-chip";
+        rChip.setAttribute("data-ann-id", a.id);
+        rChip.title = "建议改为：" + repTxt + "（点击编辑）";
+        rChip.textContent = "→ " + (repTxt.length > 26 ? repTxt.slice(0, 26) + "…" : repTxt);
+        chipsToInsert.push(rChip);
+      }
+
+      if (nMap[a.id]) {
+        var chip = document.createElement("sup");
+        chip.className = "ann-note-chip";
+        chip.setAttribute("data-ann-id", a.id);
+        chip.setAttribute("data-note-num", String(nMap[a.id]));
+        chip.title = "点击查看/编辑批注 #" + nMap[a.id];
+        chip.textContent = "💬" + nMap[a.id];
+        chipsToInsert.push(chip);
+      } else if (Array.isArray(a.tags) && a.tags.length > 0 && !a.strike && !(a.replace && a.replace.trim())) {
+        var tChip = document.createElement("sup");
+        tChip.className = "ann-note-chip ann-tag-chip";
+        tChip.setAttribute("data-ann-id", a.id);
+        tChip.title = "标签：" + a.tags.join(" / ") + "（点击编辑）";
+        tChip.textContent = a.tags[0];
+        chipsToInsert.push(tChip);
+      }
+
+      if (!chipsToInsert.length) return;
+
+      if (isMathDisplay) {
+        var sib = lastEl.nextSibling;
+        while (sib && sib.nodeType === 3 && !(sib.nodeValue || "").trim()) {
+          sib = sib.nextSibling;
+        }
+        var wrap = (sib && sib.nodeType === 1 && sib.classList.contains("ann-math-chips")) ? sib : null;
+        if (!wrap) {
+          wrap = document.createElement("div");
+          wrap.className = "ann-math-chips";
+          lastEl.parentNode.insertBefore(wrap, lastEl.nextSibling);
+        }
+        chipsToInsert.forEach(function (ch) { wrap.appendChild(ch); });
       } else {
-        lastEl.parentNode.insertBefore(chip, lastEl.nextSibling);
+        var anchor = lastEl;
+        while (
+          anchor.nextSibling &&
+          anchor.nextSibling.nodeType === 1 &&
+          (anchor.nextSibling.classList.contains("ann-note-chip") ||
+            anchor.nextSibling.classList.contains("ann-replace-chip") ||
+            anchor.nextSibling.classList.contains("ann-strike-badge"))
+        ) {
+          anchor = anchor.nextSibling;
+        }
+        chipsToInsert.forEach(function (ch) {
+          anchor.parentNode.insertBefore(ch, anchor.nextSibling);
+          anchor = ch;
+        });
       }
     });
   }
@@ -3542,27 +5008,80 @@ JS_TEMPLATE = r"""
     }
   }
 
+  function hasUnexportedChanges() {
+    if (annState.storageQuotaError) return true;
+    if (
+      annState.annotations.length === 0 &&
+      annState.generalComments.length === 0 &&
+      (annState.embeddedSavedAt || 0) === 0
+    ) {
+      return false;
+    }
+    var baseline = Math.max(annState.embeddedSavedAt || 0, annState.lastExportedAt || 0);
+    return annState.savedAt > baseline;
+  }
+
+  function updateUnsavedBadge() {
+    var pill = document.getElementById("unsaved-pill");
+    if (!pill) return;
+    if (annState.storageQuotaError) {
+      pill.textContent = "未导出（缓存已满）";
+      pill.title = "浏览器本地缓存写入失败（可能触及容量上限），请立即导出 AI 修订包或保存含标注 HTML，以免刷新丢失！";
+      pill.style.display = "inline-flex";
+      return;
+    }
+    pill.textContent = "未导出";
+    pill.title = "存在尚未导出或保存的批注/总评，点击打开标注面板";
+    pill.style.display = hasUnexportedChanges() ? "inline-flex" : "none";
+  }
+
+  function markExported() {
+    var ts = Math.max(Date.now(), annState.savedAt || 0, annState.lastExportedAt || 0);
+    annState.lastExportedAt = ts;
+    annState.storageQuotaError = false;
+    safeStorageSet(ANN_EXPORTED_KEY, String(ts));
+    updateUnsavedBadge();
+  }
+
   function persistAnnotations() {
-    annState.savedAt = Date.now();
+    annState.savedAt = Math.max(
+      Date.now(),
+      (annState.lastExportedAt || 0) + 1,
+      (annState.embeddedSavedAt || 0) + 1,
+      (annState.savedAt || 0) + 1
+    );
     var payload = {
-      version: 1,
+      version: 2,
       savedAt: annState.savedAt,
-      annotations: annState.annotations
+      annotations: annState.annotations,
+      generalComments: annState.generalComments
     };
-    safeStorageSet(ANN_STORAGE_KEY, JSON.stringify(payload));
+    var savedOk = safeStorageSet(ANN_STORAGE_KEY, JSON.stringify(payload));
+    annState.storageQuotaError = !savedOk;
+    updateUnsavedBadge();
   }
 
   function saveHtmlString() {
     var payload = {
-      version: 1,
+      version: 2,
       savedAt: annState.savedAt || Date.now(),
-      annotations: annState.annotations
+      annotations: annState.annotations,
+      generalComments: annState.generalComments
     };
     var safeJson = JSON.stringify(payload).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
-    return INITIAL_HTML_SNAPSHOT.replace(
-      /(<script\b[^>]*\bid=["']?pts-saved-annotations["']?[^>]*>)[\s\S]*?(<\/script>)/i,
-      function (_, p1, p2) { return p1 + safeJson + p2; }
-    );
+    var re = /<script\b[^>]*\bid=["']?pts-saved-annotations["']?[^>]*>[\s\S]*?<\/script>/gi;
+    var lastMatch = null;
+    var m;
+    while ((m = re.exec(INITIAL_HTML_SNAPSHOT)) !== null) {
+      lastMatch = m;
+    }
+    if (!lastMatch) return INITIAL_HTML_SNAPSHOT;
+    var fullTag = lastMatch[0];
+    var openEnd = fullTag.indexOf(">");
+    var closeStart = fullTag.toLowerCase().lastIndexOf("<" + "/script>");
+    if (openEnd === -1 || closeStart === -1) return INITIAL_HTML_SNAPSHOT;
+    var replaced = fullTag.slice(0, openEnd + 1) + safeJson + fullTag.slice(closeStart);
+    return INITIAL_HTML_SNAPSHOT.slice(0, lastMatch.index) + replaced + INITIAL_HTML_SNAPSHOT.slice(lastMatch.index + fullTag.length);
   }
 
   function downloadTextFile(filename, content, mime) {
@@ -3577,16 +5096,40 @@ JS_TEMPLATE = r"""
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function updateGeneralCommentBadges() {
+    var docCount = 0;
+    var secCounts = {};
+    annState.generalComments.forEach(function (gc) {
+      if (gc.level === "doc") docCount += 1;
+      else secCounts[String(gc.page)] = (secCounts[String(gc.page)] || 0) + 1;
+    });
+    var docBadge = document.getElementById("doc-gc-count");
+    if (docBadge) {
+      docBadge.textContent = String(docCount);
+      docBadge.style.display = docCount > 0 ? "inline-block" : "none";
+    }
+    document.querySelectorAll(".sec-gc-badge").forEach(function (bdg) {
+      var pg = bdg.getAttribute("data-gc-badge") || "";
+      var cnt = secCounts[pg] || 0;
+      bdg.textContent = String(cnt);
+      bdg.style.display = cnt > 0 ? "inline-block" : "none";
+    });
+  }
+
   function renderAllAnnotations() {
     var noteMap = getNotedOrderMap();
     document.querySelectorAll("[data-ann-scope]").forEach(function (el) {
       renderScopeAnnotations(el, noteMap);
     });
+    updateGeneralCommentBadges();
+    updateUnsavedBadge();
     renderAnnotationDrawer();
   }
 
   var popoverEl = document.getElementById("ann-popover");
   var popNotePreviewEl = document.getElementById("ann-pop-note-preview");
+  var tagPickerEl = document.getElementById("ann-tag-picker");
+  var replaceInputEl = document.getElementById("ann-replace-input");
   var noteInputEl = document.getElementById("ann-note-input");
   var noteSaveBtn = document.getElementById("btn-ann-note-save");
   var noteCancelBtn = document.getElementById("btn-ann-note-cancel");
@@ -3598,6 +5141,18 @@ JS_TEMPLATE = r"""
   var annDrawerClose = document.getElementById("btn-ann-close");
   var annBackdrop = document.getElementById("ann-backdrop");
   var annAutoPopupChk = document.getElementById("ann-auto-popup");
+  var annIncludeHlChk = document.getElementById("ann-export-include-hl");
+  var unsavedPillEl = document.getElementById("unsaved-pill");
+
+  var gcBackdrop = document.getElementById("gc-backdrop");
+  var gcModalTitle = document.getElementById("gc-modal-title");
+  var gcCloseBtn = document.getElementById("btn-gc-close");
+  var gcExistingList = document.getElementById("gc-existing-list");
+  var gcTagPicker = document.getElementById("gc-tag-picker");
+  var gcNoteInput = document.getElementById("gc-note-input");
+  var gcCancelBtn = document.getElementById("btn-gc-cancel");
+  var gcSaveBtn = document.getElementById("btn-gc-save");
+  var docCommentBtn = document.getElementById("btn-doc-comment");
 
   if (annAutoPopupChk) {
     annAutoPopupChk.checked = annState.autoPopup;
@@ -3608,6 +5163,13 @@ JS_TEMPLATE = r"""
     });
   }
 
+  if (annIncludeHlChk) {
+    annIncludeHlChk.checked = annState.includeHighlightsInExport;
+    annIncludeHlChk.addEventListener("change", function () {
+      annState.includeHighlightsInExport = !!annIncludeHlChk.checked;
+    });
+  }
+
   function setAnnDrawerOpen(open) {
     document.body.classList.toggle("ann-open", open);
     if (annDrawerToggle) annDrawerToggle.classList.toggle("active", open);
@@ -3615,51 +5177,120 @@ JS_TEMPLATE = r"""
   if (annDrawerToggle) annDrawerToggle.addEventListener("click", function () {
     setAnnDrawerOpen(!document.body.classList.contains("ann-open"));
   });
+  if (unsavedPillEl) unsavedPillEl.addEventListener("click", function () {
+    setAnnDrawerOpen(true);
+  });
   if (annDrawerClose) annDrawerClose.addEventListener("click", function () { setAnnDrawerOpen(false); });
   if (annBackdrop) annBackdrop.addEventListener("click", function () { setAnnDrawerOpen(false); });
 
+  function syncTagPickerUI(container, activeTags) {
+    if (!container) return;
+    container.querySelectorAll(".ann-tag-btn").forEach(function (btn) {
+      var t = btn.getAttribute("data-ann-tag") || "";
+      btn.classList.toggle("active", activeTags.indexOf(t) !== -1);
+    });
+  }
+
+  if (tagPickerEl) {
+    tagPickerEl.addEventListener("click", function (e) {
+      var btn = e.target.closest(".ann-tag-btn");
+      if (!btn) return;
+      var t = btn.getAttribute("data-ann-tag") || "";
+      if (!t) return;
+      var idx = annState.editorTags.indexOf(t);
+      if (idx === -1) annState.editorTags.push(t);
+      else annState.editorTags.splice(idx, 1);
+      syncTagPickerUI(tagPickerEl, annState.editorTags);
+    });
+  }
+
+  if (gcTagPicker) {
+    gcTagPicker.addEventListener("click", function (e) {
+      var btn = e.target.closest(".ann-tag-btn");
+      if (!btn) return;
+      var t = btn.getAttribute("data-ann-tag") || "";
+      if (!t) return;
+      var idx = annState.gcTags.indexOf(t);
+      if (idx === -1) annState.gcTags.push(t);
+      else annState.gcTags.splice(idx, 1);
+      syncTagPickerUI(gcTagPicker, annState.gcTags);
+    });
+  }
+
+  function buildPopoverPreviewText(ann) {
+    if (!ann) return "";
+    var parts = [];
+    if (Array.isArray(ann.tags) && ann.tags.length) parts.push("标签：" + ann.tags.join(" / "));
+    if (ann.strike) parts.push("【拟删除】");
+    if (ann.replace && ann.replace.trim()) parts.push("建议改为：" + ann.replace.trim());
+    if (ann.note && ann.note.trim()) parts.push("批注：" + ann.note.trim());
+    return parts.join("\n");
+  }
+
   function updatePopoverButtons(ann) {
     if (!popoverEl) return;
+    var isEditing = !!(annState.noteEditingId || annState.draftSel);
+    var activeColor = isEditing ? (annState.editorColor || "") : (ann ? (ann.color || "") : "");
     popoverEl.querySelectorAll(".ann-swatch").forEach(function (btn) {
-      btn.classList.toggle("active", !!(ann && ann.color === btn.getAttribute("data-ann-color")));
+      btn.classList.toggle("active", !!(activeColor && activeColor === btn.getAttribute("data-ann-color")));
     });
     var bBtn = popoverEl.querySelector('[data-ann-toggle="bold"]');
     var uBtn = popoverEl.querySelector('[data-ann-toggle="underline"]');
+    var sBtn = popoverEl.querySelector('[data-ann-toggle="strike"]');
+    var rBtn = popoverEl.querySelector('[data-ann-action="replace"]');
     var nBtn = popoverEl.querySelector('[data-ann-action="note"]');
-    if (bBtn) bBtn.classList.toggle("active", !!(ann && ann.bold));
-    if (uBtn) uBtn.classList.toggle("active", !!(ann && ann.underline));
+    if (bBtn) bBtn.classList.toggle("active", isEditing ? !!annState.editorBold : !!(ann && ann.bold));
+    if (uBtn) uBtn.classList.toggle("active", isEditing ? !!annState.editorUnderline : !!(ann && ann.underline));
+    var strikeActive = isEditing ? !!annState.editorStrike : !!(ann && ann.strike);
+    if (sBtn) sBtn.classList.toggle("active", strikeActive);
+    var hasRep = isEditing
+      ? !!(replaceInputEl && replaceInputEl.value.trim())
+      : !!(ann && ann.replace && ann.replace.trim());
     var hasNote = !!(ann && ann.note && ann.note.trim());
-    if (nBtn) nBtn.classList.toggle("active", hasNote || !!annState.noteEditingId);
+    if (rBtn) rBtn.classList.toggle("active", hasRep);
+    if (nBtn) nBtn.classList.toggle("active", hasNote || isEditing);
     if (popNotePreviewEl) {
-      popNotePreviewEl.textContent = hasNote ? ann.note.trim() : "";
-      popoverEl.classList.toggle("has-note-preview", hasNote);
+      var prev = buildPopoverPreviewText(ann);
+      popNotePreviewEl.textContent = prev;
+      popoverEl.classList.toggle("has-note-preview", !!prev);
     }
   }
 
   function positionPopover(rect) {
     if (!popoverEl || !rect) return;
     popoverEl.classList.add("open");
-    var popW = popoverEl.offsetWidth || 280;
-    var popH = popoverEl.offsetHeight || 42;
+    var popW = popoverEl.offsetWidth || 340;
+    var popH = popoverEl.offsetHeight || 44;
     var left = rect.left + (rect.width - popW) / 2;
     left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
     var top = rect.top - popH - 10;
     if (top < 96) {
       top = Math.min(window.innerHeight - popH - 8, rect.bottom + 10);
     }
+    if (top < 8) top = 8;
     popoverEl.style.left = Math.round(left) + "px";
     popoverEl.style.top = Math.round(top) + "px";
   }
 
-  function closeNoteEditor() {
+  function resetEditorDraftState() {
     annState.noteEditingId = null;
+    annState.draftSel = null;
+    annState.editorTags = [];
+    annState.editorColor = "";
+    annState.editorBold = false;
+    annState.editorUnderline = false;
+    annState.editorStrike = false;
+  }
+
+  function closeNoteEditor() {
+    resetEditorDraftState();
     if (popoverEl) popoverEl.classList.remove("note-editing");
     var cur = annState.activeMarkId ? findAnnById(annState.activeMarkId) : null;
     updatePopoverButtons(cur);
   }
 
   function hidePopover() {
-    annState.noteEditingId = null;
+    resetEditorDraftState();
     if (popoverEl) popoverEl.classList.remove("open", "note-editing", "has-note-preview");
     if (popNotePreviewEl) popNotePreviewEl.textContent = "";
     annState.pendingSel = null;
@@ -3678,40 +5309,69 @@ JS_TEMPLATE = r"""
     return null;
   }
 
-  function openNoteEditor(annId, anchorRect) {
+  function openRevisionEditorForDraft(selInfo, anchorRect, focusField) {
+    if (!selInfo || !popoverEl || !noteInputEl) return;
+    hideTooltip();
+    annState.activeMarkId = null;
+    annState.noteEditingId = null;
+    annState.draftSel = Object.assign({}, selInfo);
+    annState.editorTags = [];
+    annState.editorColor = "";
+    annState.editorBold = false;
+    annState.editorUnderline = false;
+    annState.editorStrike = false;
+    if (replaceInputEl) replaceInputEl.value = "";
+    noteInputEl.value = "";
+    syncTagPickerUI(tagPickerEl, annState.editorTags);
+    if (noteDelBtn) noteDelBtn.style.display = "none";
+    popoverEl.classList.add("note-editing");
+    updatePopoverButtons(null);
+    if (anchorRect) positionPopover(anchorRect);
+    else popoverEl.classList.add("open");
+    setTimeout(function () {
+      try {
+        var targetInput = (focusField === "replace" && replaceInputEl) ? replaceInputEl : noteInputEl;
+        targetInput.focus();
+      } catch (e) {}
+    }, 0);
+  }
+
+  function openNoteEditor(annId, anchorRect, focusField) {
     var ann = findAnnById(annId);
     if (!ann || !popoverEl || !noteInputEl) return;
     hideTooltip();
     annState.pendingSel = null;
+    annState.draftSel = null;
     annState.activeMarkId = ann.id;
     annState.noteEditingId = ann.id;
+    annState.editorTags = normTags(ann.tags);
+    annState.editorColor = ann.color || "";
+    annState.editorBold = !!ann.bold;
+    annState.editorUnderline = !!ann.underline;
+    annState.editorStrike = !!ann.strike;
+    if (replaceInputEl) replaceInputEl.value = ann.replace || "";
     noteInputEl.value = ann.note || "";
+    syncTagPickerUI(tagPickerEl, annState.editorTags);
     if (noteDelBtn) {
-      noteDelBtn.style.display = ann.note && ann.note.trim() ? "" : "none";
+      noteDelBtn.style.display = isActionable(ann) ? "" : "none";
     }
     popoverEl.classList.add("note-editing");
     updatePopoverButtons(ann);
 
     var rect = anchorRect;
     if (!rect) {
-      var scopeEl = document.querySelector('[data-ann-scope="' + ann.scope + '"]');
-      var markEl = scopeEl ? scopeEl.querySelector('[data-ann-id="' + ann.id + '"]') : null;
-      if (!markEl && scopeEl) {
-        var allM = scopeEl.querySelectorAll(".pts-ann");
-        for (var i = 0; i < allM.length; i++) {
-          var ids = (allM[i].getAttribute("data-ann-ids") || "").split(",");
-          if (ids.indexOf(ann.id) !== -1) { markEl = allM[i]; break; }
-        }
-      }
+      var scopeEl = findScopeEl(ann.scope);
+      var markEl = findMarkEl(scopeEl, ann.id);
       if (markEl) rect = markEl.getBoundingClientRect();
     }
     if (rect) positionPopover(rect);
     else popoverEl.classList.add("open");
     setTimeout(function () {
       try {
-        noteInputEl.focus();
-        var len = noteInputEl.value.length;
-        noteInputEl.setSelectionRange(len, len);
+        var targetInput = (focusField === "replace" && replaceInputEl) ? replaceInputEl : noteInputEl;
+        targetInput.focus();
+        var len = targetInput.value.length;
+        if (targetInput.setSelectionRange) targetInput.setSelectionRange(len, len);
       } catch (e) {}
     }, 0);
   }
@@ -3725,32 +5385,58 @@ JS_TEMPLATE = r"""
   }
 
   function clearRangeInScope(scope, start, end) {
-    var scopeEl = document.querySelector('[data-ann-scope="' + scope + '"]');
+    var scopeEl = findScopeEl(scope);
     var unitsInfo = scopeEl ? collectScopeUnits(scopeEl) : null;
     var nextList = [];
     var changed = false;
+    var nowTs = Date.now();
     annState.annotations.forEach(function (a) {
       if (a.scope !== scope || a.end <= start || a.start >= end) {
         nextList.push(a);
         return;
       }
       changed = true;
-      if (a.start < start) {
+      var hasLeft = a.start < start;
+      var hasRight = a.end > end;
+      if (hasLeft) {
+        var leftPair = unitsInfo ? resolvePairAndKind(scopeEl, unitsInfo, a.start, start) : null;
         var leftCopy = Object.assign({}, a, {
           end: start,
           quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, a.start, start) : a.quote,
-          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, a.start, start) : (a.context || "")
+          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, a.start, start) : (a.context || ""),
+          pairId: leftPair ? leftPair.pairId : a.pairId,
+          pairIds: leftPair ? leftPair.pairIds : a.pairIds,
+          blockKind: leftPair ? leftPair.blockKind : a.blockKind,
+          pairEn: leftPair ? leftPair.pairEn : a.pairEn,
+          pairCn: leftPair ? leftPair.pairCn : a.pairCn,
+          updatedAt: nowTs
         });
-        nextList.push(leftCopy);
+        if (hasVisualOrAction(leftCopy)) nextList.push(leftCopy);
       }
-      if (a.end > end) {
+      if (hasRight) {
+        var rightPair = unitsInfo ? resolvePairAndKind(scopeEl, unitsInfo, end, a.end) : null;
+        var rightHead = scopeEl ? findNearestSectionHeadings(scopeEl, end) : null;
+        // 若发生中间切分（左右两段均存活），右段不复制 note / replace / tags，避免修订指令重复
         var rightCopy = Object.assign({}, a, {
           id: makeAnnId(),
           start: end,
           quote: unitsInfo ? buildQuoteFromUnits(unitsInfo.units, end, a.end) : a.quote,
-          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, end, a.end) : (a.context || "")
+          context: unitsInfo ? buildContextFromUnits(unitsInfo.units, unitsInfo.totalLen, end, a.end) : (a.context || ""),
+          section: rightHead && rightHead.section ? rightHead.section : a.section,
+          topSection: rightHead && rightHead.topSection ? rightHead.topSection : a.topSection,
+          pairId: rightPair ? rightPair.pairId : a.pairId,
+          pairIds: rightPair ? rightPair.pairIds : a.pairIds,
+          blockKind: rightPair ? rightPair.blockKind : a.blockKind,
+          pairEn: rightPair ? rightPair.pairEn : a.pairEn,
+          pairCn: rightPair ? rightPair.pairCn : a.pairCn,
+          updatedAt: nowTs
         });
-        nextList.push(rightCopy);
+        if (hasLeft) {
+          rightCopy.note = "";
+          rightCopy.replace = "";
+          rightCopy.tags = [];
+        }
+        if (hasVisualOrAction(rightCopy)) nextList.push(rightCopy);
       }
     });
     if (changed) {
@@ -3760,9 +5446,15 @@ JS_TEMPLATE = r"""
     }
   }
 
+  function rangeIoU(s1, e1, s2, e2) {
+    var inter = Math.max(0, Math.min(e1, e2) - Math.max(s1, s2));
+    var uni = Math.max(e1, e2) - Math.min(s1, s2);
+    return uni > 0 ? inter / uni : 0;
+  }
+
   function applyAnnotationRange(opts, interactive) {
     var scopeId = opts.scope;
-    var scopeEl = document.querySelector('[data-ann-scope="' + scopeId + '"]');
+    var scopeEl = findScopeEl(scopeId);
     if (!scopeEl) return null;
     var info = collectScopeUnits(scopeEl);
     var start = Math.max(0, Math.min(opts.start || 0, info.totalLen));
@@ -3772,15 +5464,66 @@ JS_TEMPLATE = r"""
     var color = ANN_COLORS.indexOf(opts.color || "") !== -1 ? opts.color : "";
     var bold = !!opts.bold;
     var underline = !!opts.underline;
+    var strike = !!opts.strike;
+    var replace = typeof opts.replace === "string" ? opts.replace.trim() : "";
     var note = typeof opts.note === "string" ? opts.note.trim() : "";
-    if (!color && !bold && !underline && !note) return null;
+    var tags = normTags(opts.tags);
+    var candidate = { color: color, bold: bold, underline: underline, strike: strike, replace: replace, note: note, tags: tags };
+    if (!hasVisualOrAction(candidate)) return null;
 
     var pageVal = parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10);
     var sideVal = scopeEl.getAttribute("data-ann-side") || "cn";
     var quote = (opts.quote || "").trim() || buildQuoteFromUnits(info.units, start, end);
     var context = (opts.context || "").trim() || buildContextFromUnits(info.units, info.totalLen, start, end);
-    var section = (opts.section || "").trim() || findNearestSectionHeading(scopeEl, start);
+    var secInfo = findNearestSectionHeadings(scopeEl, start);
+    var section = (opts.section || "").trim() || secInfo.section;
+    var topSection = (opts.topSection || "").trim() || secInfo.topSection;
+    var pairInfo = resolvePairAndKind(scopeEl, info, start, end);
     var now = Date.now();
+
+    // 重叠去重：完全同起止则就地合并；同类型纯阅读高亮高度重合（IoU>=0.85）则去重，不吞外层高亮或修订项
+    var candidateActionable = isActionable(candidate);
+    for (var i = annState.annotations.length - 1; i >= 0; i--) {
+      var ex = annState.annotations[i];
+      if (ex.scope !== scopeId) continue;
+      var exact = (ex.start === start && ex.end === end);
+      var nearPureHl = (
+        !exact &&
+        !candidateActionable &&
+        !isActionable(ex) &&
+        rangeIoU(ex.start, ex.end, start, end) >= 0.85 &&
+        ((color && ex.color) || (bold && ex.bold) || (underline && ex.underline))
+      );
+      if (exact || nearPureHl) {
+        if (color) ex.color = color;
+        if (bold) ex.bold = true;
+        if (underline) ex.underline = true;
+        if (strike) ex.strike = true;
+        if (replace) ex.replace = replace;
+        if (note) ex.note = note;
+        if (tags.length) ex.tags = normTags((ex.tags || []).concat(tags));
+        if (nearPureHl) {
+          ex.start = Math.min(ex.start, start);
+          ex.end = Math.max(ex.end, end);
+          ex.quote = buildQuoteFromUnits(info.units, ex.start, ex.end);
+          ex.context = buildContextFromUnits(info.units, info.totalLen, ex.start, ex.end);
+        }
+        ex.section = ex.section || section;
+        ex.topSection = ex.topSection || topSection;
+        ex.pairId = ex.pairId || pairInfo.pairId;
+        ex.pairIds = (ex.pairIds && ex.pairIds.length) ? ex.pairIds : pairInfo.pairIds;
+        ex.blockKind = ex.blockKind || pairInfo.blockKind;
+        ex.pairEn = ex.pairEn || pairInfo.pairEn;
+        ex.pairCn = ex.pairCn || pairInfo.pairCn;
+        ex.updatedAt = now;
+        annState.lastAppliedId = ex.id;
+        persistAnnotations();
+        renderAllAnnotations();
+        if (interactive) restoreLogicalSelection(scopeEl, ex.start, ex.end);
+        return ex;
+      }
+    }
+
     var item = {
       id: makeAnnId(),
       scope: scopeId,
@@ -3791,8 +5534,17 @@ JS_TEMPLATE = r"""
       color: color,
       bold: bold,
       underline: underline,
+      strike: strike,
+      replace: replace,
       note: note,
+      tags: tags,
       section: section,
+      topSection: topSection,
+      blockKind: pairInfo.blockKind,
+      pairId: pairInfo.pairId,
+      pairIds: pairInfo.pairIds,
+      pairEn: pairInfo.pairEn,
+      pairCn: pairInfo.pairCn,
       context: context,
       quote: quote,
       createdAt: now,
@@ -3806,13 +5558,20 @@ JS_TEMPLATE = r"""
     return item;
   }
 
-  function setAnnotationNote(id, noteText) {
+  function setAnnotationRevision(id, patch) {
     var ann = findAnnById(id);
     if (!ann) return null;
-    var clean = typeof noteText === "string" ? noteText.trim() : "";
-    ann.note = clean;
+    if (patch && typeof patch.color === "string") {
+      ann.color = ANN_COLORS.indexOf(patch.color) !== -1 ? patch.color : "";
+    }
+    if (patch && typeof patch.bold === "boolean") ann.bold = patch.bold;
+    if (patch && typeof patch.underline === "boolean") ann.underline = patch.underline;
+    if (patch && typeof patch.note === "string") ann.note = patch.note.trim();
+    if (patch && typeof patch.replace === "string") ann.replace = patch.replace.trim();
+    if (patch && typeof patch.strike === "boolean") ann.strike = patch.strike;
+    if (patch && Array.isArray(patch.tags)) ann.tags = normTags(patch.tags);
     ann.updatedAt = Date.now();
-    if (!ann.color && !ann.bold && !ann.underline && !ann.note) {
+    if (!hasVisualOrAction(ann)) {
       removeAnnById(ann.id);
       return null;
     }
@@ -3821,26 +5580,64 @@ JS_TEMPLATE = r"""
     return ann;
   }
 
-  function saveNoteFromEditor() {
-    if (!annState.noteEditingId || !noteInputEl) return;
-    var id = annState.noteEditingId;
-    var res = setAnnotationNote(id, noteInputEl.value);
-    if (!res) {
+  function setAnnotationNote(id, noteText) {
+    return setAnnotationRevision(id, { note: typeof noteText === "string" ? noteText : "" });
+  }
+
+  function saveRevisionFromEditor() {
+    if (!noteInputEl) return;
+    var repVal = replaceInputEl ? replaceInputEl.value.trim() : "";
+    var noteVal = noteInputEl.value.trim();
+    var tagsVal = normTags(annState.editorTags);
+    var colorVal = annState.editorColor || "";
+    var boldVal = !!annState.editorBold;
+    var underlineVal = !!annState.editorUnderline;
+    var strikeVal = !!annState.editorStrike;
+
+    if (annState.noteEditingId) {
+      var id = annState.noteEditingId;
+      setAnnotationRevision(id, {
+        color: colorVal,
+        bold: boldVal,
+        underline: underlineVal,
+        strike: strikeVal,
+        replace: repVal,
+        note: noteVal,
+        tags: tagsVal
+      });
       hidePopover();
       return;
     }
-    closeNoteEditor();
-    hidePopover();
+
+    if (annState.draftSel) {
+      var ds = annState.draftSel;
+      if (!colorVal && !boldVal && !underlineVal && !strikeVal && !repVal && !noteVal && !tagsVal.length) {
+        hidePopover();
+        return;
+      }
+      applyAnnotationRange({
+        scope: ds.scope,
+        start: ds.start,
+        end: ds.end,
+        quote: ds.quote,
+        color: colorVal,
+        bold: boldVal,
+        underline: underlineVal,
+        strike: strikeVal,
+        replace: repVal,
+        note: noteVal,
+        tags: tagsVal
+      }, false);
+      hidePopover();
+    }
   }
 
   if (noteSaveBtn) {
-    noteSaveBtn.addEventListener("click", function () { saveNoteFromEditor(); });
+    noteSaveBtn.addEventListener("click", function () { saveRevisionFromEditor(); });
   }
   if (noteCancelBtn) {
     noteCancelBtn.addEventListener("click", function () {
-      var cur = annState.noteEditingId ? findAnnById(annState.noteEditingId) : null;
-      if (cur && !cur.color && !cur.bold && !cur.underline && !(cur.note && cur.note.trim())) {
-        removeAnnById(cur.id);
+      if (annState.draftSel) {
         hidePopover();
       } else {
         closeNoteEditor();
@@ -3850,31 +5647,243 @@ JS_TEMPLATE = r"""
   if (noteDelBtn) {
     noteDelBtn.addEventListener("click", function () {
       if (!annState.noteEditingId) return;
-      var res = setAnnotationNote(annState.noteEditingId, "");
+      var res = setAnnotationRevision(annState.noteEditingId, {
+        strike: false,
+        replace: "",
+        note: "",
+        tags: []
+      });
       if (!res) hidePopover();
       else closeNoteEditor();
     });
   }
-  if (noteInputEl) {
-    noteInputEl.addEventListener("keydown", function (e) {
+  function bindEditorKeydown(el) {
+    if (!el) return;
+    el.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
-        saveNoteFromEditor();
+        saveRevisionFromEditor();
       } else if (e.key === "Escape") {
         e.preventDefault();
         if (noteCancelBtn) noteCancelBtn.click();
       }
     });
   }
+  bindEditorKeydown(noteInputEl);
+  bindEditorKeydown(replaceInputEl);
+
+  // 章节/全文总评逻辑
+  function findGcById(id) {
+    for (var i = 0; i < annState.generalComments.length; i++) {
+      if (annState.generalComments[i].id === id) return annState.generalComments[i];
+    }
+    return null;
+  }
+
+  function addGeneralComment(opts) {
+    var note = opts && typeof opts.note === "string" ? opts.note.trim() : "";
+    var tags = normTags(opts && opts.tags);
+    if (!note && !tags.length) return null;
+    var lvl = opts && opts.level === "section" ? "section" : "doc";
+    var pg = lvl === "section" ? (parseInt(opts.page || "0", 10) || 0) : 0;
+    var locLabel = (opts && opts.locationLabel) ? String(opts.locationLabel) : (lvl === "doc" ? "全文" : formatLocLabel(pg));
+    var secTxt = (opts && typeof opts.section === "string") ? opts.section.trim() : "";
+    if (!secTxt && lvl === "section" && pg > 0) {
+      var card = document.getElementById("page-" + pg);
+      var firstH = card ? card.querySelector(".pane-right h1, .pane-right h2, .pane-right h3") : null;
+      if (firstH) secTxt = extractInlineReadable(firstH).replace(/\s+/g, " ").trim();
+    }
+    var now = Date.now();
+    var rec = {
+      id: makeGcId(),
+      level: lvl,
+      page: pg,
+      locationLabel: locLabel,
+      section: secTxt,
+      tags: tags,
+      note: note,
+      createdAt: now,
+      updatedAt: now
+    };
+    annState.generalComments.push(rec);
+    persistAnnotations();
+    renderAllAnnotations();
+    return rec;
+  }
+
+  function removeGeneralComment(id) {
+    var before = annState.generalComments.length;
+    annState.generalComments = annState.generalComments.filter(function (g) { return g.id !== id; });
+    if (annState.generalComments.length !== before) {
+      persistAnnotations();
+      renderAllAnnotations();
+    }
+  }
+
+  function renderGcModalList() {
+    if (!gcExistingList) return;
+    var items = annState.generalComments.filter(function (g) {
+      if (annState.gcModalLevel === "doc") return g.level === "doc";
+      return g.level === "section" && g.page === annState.gcModalPage;
+    });
+    gcExistingList.innerHTML = "";
+    if (!items.length) {
+      var emp = document.createElement("p");
+      emp.className = "empty-note";
+      emp.textContent = "暂无已保存总评，可在下方输入宏观修改意见。";
+      gcExistingList.appendChild(emp);
+      return;
+    }
+    items.forEach(function (g) {
+      var box = document.createElement("div");
+      box.className = "gc-existing-item";
+      var hd = document.createElement("div");
+      hd.className = "gc-existing-head";
+      var left = document.createElement("span");
+      left.textContent = g.tags.length ? ("标签：" + g.tags.join(" / ")) : "总评";
+      var acts = document.createElement("span");
+      acts.className = "ann-item-actions";
+      var eb = document.createElement("button");
+      eb.type = "button";
+      eb.className = "ann-item-edit";
+      eb.textContent = "编辑";
+      eb.addEventListener("click", function () {
+        annState.gcEditId = g.id;
+        annState.gcTags = normTags(g.tags);
+        syncTagPickerUI(gcTagPicker, annState.gcTags);
+        if (gcNoteInput) {
+          gcNoteInput.value = g.note || "";
+          gcNoteInput.focus();
+        }
+      });
+      var db = document.createElement("button");
+      db.type = "button";
+      db.className = "ann-item-del";
+      db.textContent = "×";
+      db.title = "删除此总评";
+      db.addEventListener("click", function () {
+        if (annState.gcEditId === g.id) annState.gcEditId = null;
+        removeGeneralComment(g.id);
+        renderGcModalList();
+      });
+      acts.appendChild(eb);
+      acts.appendChild(db);
+      hd.appendChild(left);
+      hd.appendChild(acts);
+      var bd = document.createElement("div");
+      bd.style.whiteSpace = "pre-wrap";
+      bd.textContent = g.note || "（仅标签）";
+      box.appendChild(hd);
+      box.appendChild(bd);
+      gcExistingList.appendChild(box);
+    });
+  }
+
+  function openGcModal(level, page, editId) {
+    if (!gcBackdrop) return;
+    hidePopover();
+    hideTooltip();
+    annState.gcModalLevel = level === "section" ? "section" : "doc";
+    annState.gcModalPage = annState.gcModalLevel === "section" ? (parseInt(page || "0", 10) || 0) : 0;
+    annState.gcEditId = editId || null;
+    if (gcModalTitle) {
+      gcModalTitle.textContent = annState.gcModalLevel === "doc"
+        ? "全文总评（宏观修改意见）"
+        : (formatLocLabel(annState.gcModalPage) + (isPaged ? " · 本页总评" : " · 章节总评"));
+    }
+    var editObj = editId ? findGcById(editId) : null;
+    annState.gcTags = editObj ? normTags(editObj.tags) : [];
+    syncTagPickerUI(gcTagPicker, annState.gcTags);
+    if (gcNoteInput) gcNoteInput.value = editObj ? (editObj.note || "") : "";
+    renderGcModalList();
+    gcBackdrop.classList.add("open");
+    setTimeout(function () {
+      if (gcNoteInput) gcNoteInput.focus();
+    }, 0);
+  }
+
+  function closeGcModal() {
+    if (gcBackdrop) gcBackdrop.classList.remove("open");
+    annState.gcEditId = null;
+    annState.gcTags = [];
+  }
+
+  function saveGcFromModal() {
+    if (!gcNoteInput) return;
+    var note = gcNoteInput.value.trim();
+    var tags = normTags(annState.gcTags);
+    if (!note && !tags.length) {
+      closeGcModal();
+      return;
+    }
+    if (annState.gcEditId) {
+      var ex = findGcById(annState.gcEditId);
+      if (ex) {
+        ex.note = note;
+        ex.tags = tags;
+        ex.updatedAt = Date.now();
+        persistAnnotations();
+        renderAllAnnotations();
+      }
+      annState.gcEditId = null;
+    } else {
+      addGeneralComment({
+        level: annState.gcModalLevel,
+        page: annState.gcModalPage,
+        tags: tags,
+        note: note
+      });
+    }
+    annState.gcTags = [];
+    syncTagPickerUI(gcTagPicker, []);
+    gcNoteInput.value = "";
+    renderGcModalList();
+  }
+
+  if (docCommentBtn) {
+    docCommentBtn.addEventListener("click", function () { openGcModal("doc", 0); });
+  }
+  document.querySelectorAll(".btn-sec-comment").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pg = parseInt(btn.getAttribute("data-gc-page") || "0", 10);
+      openGcModal("section", pg);
+    });
+  });
+  if (gcCloseBtn) gcCloseBtn.addEventListener("click", closeGcModal);
+  if (gcCancelBtn) gcCancelBtn.addEventListener("click", closeGcModal);
+  if (gcSaveBtn) gcSaveBtn.addEventListener("click", saveGcFromModal);
+  if (gcBackdrop) {
+    gcBackdrop.addEventListener("click", function (e) {
+      if (e.target === gcBackdrop) closeGcModal();
+    });
+  }
+  if (gcNoteInput) {
+    gcNoteInput.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        saveGcFromModal();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeGcModal();
+      }
+    });
+  }
 
   function handlePopoverAction(kind, val) {
-    if (kind === "note") {
-      if (annState.activeMarkId) {
-        if (annState.noteEditingId === annState.activeMarkId) {
-          closeNoteEditor();
-        } else {
-          openNoteEditor(annState.activeMarkId, popoverEl.getBoundingClientRect());
+    var editorOpen = !!(annState.draftSel || annState.noteEditingId);
+
+    if (kind === "note" || kind === "replace") {
+      var focusField = kind === "replace" ? "replace" : "note";
+      // 编辑器已处于打开状态（草稿态或编辑已有标注）：直接聚焦目标输入框，绝不清空未保存内容
+      if (editorOpen) {
+        var targetIn = (focusField === "replace" && replaceInputEl) ? replaceInputEl : noteInputEl;
+        if (targetIn) {
+          try { targetIn.focus(); } catch (e) {}
         }
+        return;
+      }
+      if (annState.activeMarkId) {
+        openNoteEditor(annState.activeMarkId, popoverEl.getBoundingClientRect(), focusField);
         return;
       }
       var selForNote = annState.pendingSel;
@@ -3886,21 +5895,33 @@ JS_TEMPLATE = r"""
       } catch (e) {}
       var lastNoteTarget = annState.lastAppliedId ? findAnnById(annState.lastAppliedId) : null;
       if (lastNoteTarget && lastNoteTarget.scope === selForNote.scope && lastNoteTarget.start === selForNote.start && lastNoteTarget.end === selForNote.end) {
-        openNoteEditor(lastNoteTarget.id, rectNote);
+        openNoteEditor(lastNoteTarget.id, rectNote, focusField);
         return;
       }
-      var createdForNote = applyAnnotationRange({
-        scope: selForNote.scope,
-        start: selForNote.start,
-        end: selForNote.end,
-        quote: selForNote.quote,
-        color: "yellow",
-        bold: false,
-        underline: false
-      }, false);
-      if (createdForNote) {
-        openNoteEditor(createdForNote.id, rectNote);
+      // 草稿态打开编辑器，绝不提前写入 annState（根治取消/点外部/Esc 幽灵高亮）
+      openRevisionEditorForDraft(selForNote, rectNote || popoverEl.getBoundingClientRect(), focusField);
+      return;
+    }
+
+    // 编辑器打开期间（草稿态或修订编辑态）：样式/颜色/删除线均暂存至编辑器草稿态，点「保存修订」统一落库
+    if (editorOpen) {
+      if (kind === "clear") {
+        if (annState.noteEditingId) {
+          removeAnnById(annState.noteEditingId);
+        }
+        hidePopover();
+        return;
       }
+      if (kind === "color") {
+        annState.editorColor = annState.editorColor === val ? "" : val;
+      } else if (kind === "toggle" && val === "bold") {
+        annState.editorBold = !annState.editorBold;
+      } else if (kind === "toggle" && val === "underline") {
+        annState.editorUnderline = !annState.editorUnderline;
+      } else if (kind === "toggle" && val === "strike") {
+        annState.editorStrike = !annState.editorStrike;
+      }
+      updatePopoverButtons(annState.noteEditingId ? findAnnById(annState.noteEditingId) : null);
       return;
     }
 
@@ -3918,9 +5939,11 @@ JS_TEMPLATE = r"""
         cur.bold = !cur.bold;
       } else if (kind === "toggle" && val === "underline") {
         cur.underline = !cur.underline;
+      } else if (kind === "toggle" && val === "strike") {
+        cur.strike = !cur.strike;
       }
       cur.updatedAt = Date.now();
-      if (!cur.color && !cur.bold && !cur.underline && !(cur.note && cur.note.trim())) {
+      if (!hasVisualOrAction(cur)) {
         removeAnnById(cur.id);
         hidePopover();
         return;
@@ -3936,27 +5959,27 @@ JS_TEMPLATE = r"""
     if (kind === "clear") {
       clearRangeInScope(selInfo.scope, selInfo.start, selInfo.end);
       annState.lastAppliedId = null;
-      var scClear = document.querySelector('[data-ann-scope="' + selInfo.scope + '"]');
+      var scClear = findScopeEl(selInfo.scope);
       if (scClear) restoreLogicalSelection(scClear, selInfo.start, selInfo.end);
       updatePopoverButtons(null);
       return;
     }
 
-    // 若同一选区刚刚创建过标注，连续点击颜色 / B / U 时就地更新样式
     var last = annState.lastAppliedId ? findAnnById(annState.lastAppliedId) : null;
     if (last && last.scope === selInfo.scope && last.start === selInfo.start && last.end === selInfo.end) {
       if (kind === "color") last.color = last.color === val ? "" : val;
       else if (kind === "toggle" && val === "bold") last.bold = !last.bold;
       else if (kind === "toggle" && val === "underline") last.underline = !last.underline;
+      else if (kind === "toggle" && val === "strike") last.strike = !last.strike;
       last.updatedAt = Date.now();
-      if (!last.color && !last.bold && !last.underline && !(last.note && last.note.trim())) {
+      if (!hasVisualOrAction(last)) {
         removeAnnById(last.id);
         annState.lastAppliedId = null;
         updatePopoverButtons(null);
       } else {
         persistAnnotations();
         renderAllAnnotations();
-        var scUpd = document.querySelector('[data-ann-scope="' + last.scope + '"]');
+        var scUpd = findScopeEl(last.scope);
         if (scUpd) restoreLogicalSelection(scUpd, last.start, last.end);
         updatePopoverButtons(last);
       }
@@ -3970,7 +5993,8 @@ JS_TEMPLATE = r"""
       quote: selInfo.quote,
       color: kind === "color" ? val : "",
       bold: kind === "toggle" && val === "bold",
-      underline: kind === "toggle" && val === "underline"
+      underline: kind === "toggle" && val === "underline",
+      strike: kind === "toggle" && val === "strike"
     }, true);
     updatePopoverButtons(created);
   }
@@ -3988,13 +6012,14 @@ JS_TEMPLATE = r"""
       var act = btn.getAttribute("data-ann-action");
       if (col) handlePopoverAction("color", col);
       else if (tog) handlePopoverAction("toggle", tog);
-      else if (act === "note" || act === "clear") handlePopoverAction(act, "");
+      else if (act === "note" || act === "replace" || act === "clear") handlePopoverAction(act, "");
     });
   }
 
   function inspectSelectionForPopover() {
     if (!annState.autoPopup || !window.getSelection) return;
     if (popoverEl && document.activeElement && popoverEl.contains(document.activeElement)) return;
+    if (gcBackdrop && gcBackdrop.classList.contains("open")) return;
     var sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
     var range = sel.getRangeAt(0);
@@ -4016,6 +6041,7 @@ JS_TEMPLATE = r"""
 
     annState.activeMarkId = null;
     annState.noteEditingId = null;
+    annState.draftSel = null;
     if (popoverEl) popoverEl.classList.remove("note-editing");
     annState.pendingSel = {
       scope: scopeEl.getAttribute("data-ann-scope"),
@@ -4046,17 +6072,28 @@ JS_TEMPLATE = r"""
 
   document.addEventListener("mousedown", function (e) {
     if (popoverEl && popoverEl.contains(e.target)) return;
-    var mk = e.target.closest ? e.target.closest(".pts-ann, sup.ann-note-chip") : null;
+    var mk = e.target.closest ? e.target.closest(".pts-ann, sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge") : null;
     if (!mk) hidePopover();
   });
 
+  function pickPreferredAnnFromMark(mk) {
+    var ids = (mk.getAttribute("data-ann-ids") || mk.getAttribute("data-ann-id") || "").split(",").filter(Boolean);
+    for (var i = ids.length - 1; i >= 0; i--) {
+      var cand = findAnnById(ids[i]);
+      if (cand && isActionable(cand)) return cand;
+    }
+    var directId = mk.getAttribute("data-ann-id");
+    return directId ? findAnnById(directId) : null;
+  }
+
   document.addEventListener("click", function (e) {
     if (popoverEl && popoverEl.contains(e.target)) return;
-    var chip = e.target.closest ? e.target.closest("sup.ann-note-chip") : null;
+    var chip = e.target.closest ? e.target.closest("sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge") : null;
     if (chip) {
       var chipId = chip.getAttribute("data-ann-id");
       if (chipId && findAnnById(chipId)) {
-        openNoteEditor(chipId, chip.getBoundingClientRect());
+        var ff = chip.classList.contains("ann-replace-chip") ? "replace" : "note";
+        openNoteEditor(chipId, chip.getBoundingClientRect(), ff);
       }
       return;
     }
@@ -4064,10 +6101,10 @@ JS_TEMPLATE = r"""
     if (sel && !sel.isCollapsed) return;
     var mk = e.target.closest ? e.target.closest(".pts-ann") : null;
     if (!mk) return;
-    var id = mk.getAttribute("data-ann-id");
-    var ann = id ? findAnnById(id) : null;
+    var ann = pickPreferredAnnFromMark(mk);
     if (!ann) return;
     annState.pendingSel = null;
+    annState.draftSel = null;
     annState.activeMarkId = ann.id;
     annState.noteEditingId = null;
     if (popoverEl) popoverEl.classList.remove("note-editing");
@@ -4077,28 +6114,31 @@ JS_TEMPLATE = r"""
 
   document.addEventListener("mouseover", function (e) {
     if (!tooltipEl || (popoverEl && popoverEl.classList.contains("open"))) return;
-    var target = e.target.closest ? e.target.closest("sup.ann-note-chip, .pts-ann.ann-has-note") : null;
+    var target = e.target.closest ? e.target.closest(
+      "sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge, .pts-ann.ann-has-note, .pts-ann.ann-has-replace, .pts-ann.ann-strike"
+    ) : null;
     if (!target) return;
     var ann = null;
     var directId = target.getAttribute("data-ann-id");
-    if (target.classList.contains("ann-note-chip")) {
+    if (
+      target.classList.contains("ann-note-chip") ||
+      target.classList.contains("ann-replace-chip") ||
+      target.classList.contains("ann-strike-badge")
+    ) {
       ann = directId ? findAnnById(directId) : null;
     } else {
-      var ids = (target.getAttribute("data-ann-ids") || directId || "").split(",");
-      for (var i = ids.length - 1; i >= 0; i--) {
-        var cand = findAnnById(ids[i]);
-        if (cand && cand.note && cand.note.trim()) { ann = cand; break; }
-      }
+      ann = pickPreferredAnnFromMark(target);
     }
-    if (!ann || !(ann.note && ann.note.trim())) return;
+    if (!ann || !isActionable(ann)) return;
     var noteMap = getNotedOrderMap();
     var num = noteMap[ann.id] || "";
     tooltipEl.innerHTML = "";
     var hd = document.createElement("div");
     hd.className = "ann-tooltip-head";
-    hd.textContent = "批注" + (num ? " #" + num : "") + "（点击编辑）";
+    var actText = describeActionTypes(ann).join("+");
+    hd.textContent = actText + (num ? " #" + num : "") + (ann.tags.length ? " · [" + ann.tags.join("/") + "]" : "") + "（点击编辑）";
     var body = document.createElement("div");
-    body.textContent = ann.note.trim();
+    body.textContent = buildPopoverPreviewText(ann) || "点击编辑修订";
     tooltipEl.appendChild(hd);
     tooltipEl.appendChild(body);
     tooltipEl.classList.add("open");
@@ -4113,7 +6153,9 @@ JS_TEMPLATE = r"""
   });
 
   document.addEventListener("mouseout", function (e) {
-    var fromEl = e.target.closest ? e.target.closest("sup.ann-note-chip, .pts-ann.ann-has-note") : null;
+    var fromEl = e.target.closest ? e.target.closest(
+      "sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge, .pts-ann.ann-has-note, .pts-ann.ann-has-replace, .pts-ann.ann-strike"
+    ) : null;
     if (!fromEl) return;
     var rel = e.relatedTarget;
     if (rel && fromEl.contains(rel)) return;
@@ -4133,17 +6175,8 @@ JS_TEMPLATE = r"""
       applyView("both");
     }
 
-    var scopeEl = document.querySelector('[data-ann-scope="' + ann.scope + '"]');
-    var targetEl = scopeEl ? scopeEl.querySelector('[data-ann-id="' + ann.id + '"]') : null;
-    if (!targetEl && scopeEl) {
-      var allM = scopeEl.querySelectorAll(".pts-ann");
-      for (var i = 0; i < allM.length; i++) {
-        if ((allM[i].getAttribute("data-ann-ids") || "").split(",").indexOf(ann.id) !== -1) {
-          targetEl = allM[i];
-          break;
-        }
-      }
-    }
+    var scopeEl = findScopeEl(ann.scope);
+    var targetEl = findMarkEl(scopeEl, ann.id);
     if (!targetEl) targetEl = scopeEl;
     if (targetEl) {
       targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -4161,14 +6194,28 @@ JS_TEMPLATE = r"""
   }
 
   function renderAnnotationDrawer() {
-    if (annCountEl) annCountEl.textContent = String(annState.annotations.length);
+    var totalCount = annState.annotations.length + annState.generalComments.length;
+    if (annCountEl) annCountEl.textContent = String(totalCount);
     if (!annListEl) return;
 
     var noteMap = getNotedOrderMap();
-    var filtered = annState.annotations.filter(function (a) {
+    var showGcs = (
+      annState.filter === "all" ||
+      annState.filter === "actionable" ||
+      annState.filter === "general"
+    );
+    var sortedGcs = showGcs ? annState.generalComments.slice().sort(function (a, b) {
+      if (a.level !== b.level) return a.level === "doc" ? -1 : 1;
+      if (a.page !== b.page) return a.page - b.page;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    }) : [];
+
+    var filtered = annState.filter === "general" ? [] : annState.annotations.filter(function (a) {
       if (annState.filter === "all") return true;
+      if (annState.filter === "actionable") return isActionable(a);
       if (annState.filter === "noted") return !!(a.note && a.note.trim());
-      if (annState.filter === "style") return !a.color && (a.bold || a.underline);
+      if (annState.filter === "edit") return !!(a.strike || (a.replace && a.replace.trim()));
+      if (annState.filter === "style") return !isActionable(a) && (a.color || a.bold || a.underline);
       return a.color === annState.filter;
     }).slice().sort(function (a, b) {
       if (a.page !== b.page) return a.page - b.page;
@@ -4177,135 +6224,399 @@ JS_TEMPLATE = r"""
     });
 
     annListEl.innerHTML = "";
-    if (!filtered.length) {
+    if (!sortedGcs.length && !filtered.length) {
       var empty = document.createElement("p");
       empty.className = "empty-note";
-      empty.textContent = annState.annotations.length ? "当前筛选条件下暂无标注。" : "暂无标注，在正文中划词即可高亮或插入批注。";
+      empty.textContent = totalCount
+        ? "当前筛选条件下暂无条目。"
+        : ("暂无标注或总评，在正文中划词可高亮/标删/替换/批注，或点击顶栏与" + (isPaged ? "各页" : "各节") + "的「总评」添加宏观意见。");
       annListEl.appendChild(empty);
       return;
     }
 
-    filtered.forEach(function (a) {
-      var card = document.createElement("div");
-      card.className = "ann-item";
+    if (sortedGcs.length) {
+      var gcDiv = document.createElement("div");
+      gcDiv.className = "ann-section-divider";
+      gcDiv.textContent = "宏观总评（" + sortedGcs.length + "）";
+      annListEl.appendChild(gcDiv);
 
-      var meta = document.createElement("div");
-      meta.className = "ann-item-meta";
+      sortedGcs.forEach(function (g) {
+        var card = document.createElement("div");
+        card.className = "ann-item ann-gc-card";
 
-      var badges = document.createElement("span");
-      badges.className = "ann-item-badges";
-      if (a.color) {
-        var dot = document.createElement("span");
-        dot.className = "ann-dot ann-dot-" + a.color;
-        badges.appendChild(dot);
-      }
-      if (a.bold) {
-        var bTag = document.createElement("span");
-        bTag.className = "ann-style-tag";
-        bTag.textContent = "B";
-        badges.appendChild(bTag);
-      }
-      if (a.underline) {
-        var uTag = document.createElement("span");
-        uTag.className = "ann-style-tag";
-        uTag.textContent = "U";
-        badges.appendChild(uTag);
-      }
-      if (noteMap[a.id]) {
-        var nTag = document.createElement("span");
-        nTag.className = "ann-note-badge";
-        nTag.textContent = "💬#" + noteMap[a.id];
-        badges.appendChild(nTag);
-      }
-      var loc = document.createElement("span");
-      loc.textContent = (a.page > 0 ? "第 " + a.page + " 页" : "前置说明") + " · " + (a.side === "en" ? "英" : "中");
-      badges.appendChild(loc);
+        var meta = document.createElement("div");
+        meta.className = "ann-item-meta";
+        var badges = document.createElement("span");
+        badges.className = "ann-item-badges";
+        var gTag = document.createElement("span");
+        gTag.className = "ann-note-badge";
+        gTag.textContent = g.level === "doc" ? "全文总评" : (isPaged ? "本页总评" : "章节总评");
+        badges.appendChild(gTag);
+        var loc = document.createElement("span");
+        loc.textContent = g.level === "doc" ? "全稿范围" : (g.locationLabel || formatLocLabel(g.page));
+        badges.appendChild(loc);
 
-      var actions = document.createElement("span");
-      actions.className = "ann-item-actions";
+        var actions = document.createElement("span");
+        actions.className = "ann-item-actions";
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "ann-item-edit";
+        editBtn.textContent = "编辑";
+        editBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openGcModal(g.level, g.page, g.id);
+        });
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "ann-item-del";
+        delBtn.title = "删除此总评";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          removeGeneralComment(g.id);
+        });
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        meta.appendChild(badges);
+        meta.appendChild(actions);
+        card.appendChild(meta);
 
-      var editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "ann-item-edit";
-      editBtn.textContent = a.note && a.note.trim() ? "编辑" : "批注";
-      editBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        jumpToAnnotation(a, true);
-      });
+        if (g.tags && g.tags.length) {
+          var tRow = document.createElement("div");
+          tRow.className = "ann-item-tags";
+          g.tags.forEach(function (tg) {
+            var sp = document.createElement("span");
+            sp.className = "ann-tag-pill";
+            sp.textContent = tg;
+            tRow.appendChild(sp);
+          });
+          card.appendChild(tRow);
+        }
 
-      var delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "ann-item-del";
-      delBtn.title = "删除此标注";
-      delBtn.textContent = "×";
-      delBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        removeAnnById(a.id);
-      });
-
-      actions.appendChild(editBtn);
-      actions.appendChild(delBtn);
-      meta.appendChild(badges);
-      meta.appendChild(actions);
-
-      var quoteEl = document.createElement("div");
-      quoteEl.className = "ann-item-quote";
-      quoteEl.textContent = a.quote || "[选区]";
-
-      card.appendChild(meta);
-      card.appendChild(quoteEl);
-      if (a.note && a.note.trim()) {
         var noteEl = document.createElement("div");
         noteEl.className = "ann-item-note";
-        noteEl.textContent = a.note.trim();
+        noteEl.textContent = g.note || "（仅标签）";
         card.appendChild(noteEl);
+
+        card.addEventListener("click", function () {
+          if (g.level === "section" && g.page > 0) {
+            setActivePage(g.page, true);
+          } else {
+            openGcModal("doc", 0, g.id);
+          }
+        });
+        annListEl.appendChild(card);
+      });
+    }
+
+    if (filtered.length) {
+      if (sortedGcs.length) {
+        var inDiv = document.createElement("div");
+        inDiv.className = "ann-section-divider";
+        inDiv.textContent = "行内标注与修订（" + filtered.length + "）";
+        annListEl.appendChild(inDiv);
       }
-      card.addEventListener("click", function () { jumpToAnnotation(a, false); });
-      annListEl.appendChild(card);
-    });
+
+      filtered.forEach(function (a) {
+        var card = document.createElement("div");
+        card.className = "ann-item";
+
+        var meta = document.createElement("div");
+        meta.className = "ann-item-meta";
+
+        var badges = document.createElement("span");
+        badges.className = "ann-item-badges";
+        if (a.color) {
+          var dot = document.createElement("span");
+          dot.className = "ann-dot ann-dot-" + a.color;
+          badges.appendChild(dot);
+        }
+        if (a.bold) {
+          var bTag = document.createElement("span");
+          bTag.className = "ann-style-tag";
+          bTag.textContent = "B";
+          badges.appendChild(bTag);
+        }
+        if (a.underline) {
+          var uTag = document.createElement("span");
+          uTag.className = "ann-style-tag";
+          uTag.textContent = "U";
+          badges.appendChild(uTag);
+        }
+        if (a.strike) {
+          var sTag = document.createElement("span");
+          sTag.className = "ann-strike-pill";
+          sTag.textContent = "拟删除";
+          badges.appendChild(sTag);
+        }
+        if (a.replace && a.replace.trim()) {
+          var rTag = document.createElement("span");
+          rTag.className = "ann-replace-pill";
+          rTag.textContent = "替换";
+          badges.appendChild(rTag);
+        }
+        if (noteMap[a.id]) {
+          var nTag = document.createElement("span");
+          nTag.className = "ann-note-badge";
+          nTag.textContent = "💬#" + noteMap[a.id];
+          badges.appendChild(nTag);
+        }
+        if (a.blockKind && BLOCK_KIND_LABELS[a.blockKind]) {
+          var kTag = document.createElement("span");
+          kTag.className = "ann-kind-pill";
+          kTag.textContent = BLOCK_KIND_LABELS[a.blockKind];
+          badges.appendChild(kTag);
+        }
+        var loc = document.createElement("span");
+        loc.textContent = formatLocLabel(a.page) + " · " + (a.side === "en" ? "英" : "中");
+        badges.appendChild(loc);
+
+        var actions = document.createElement("span");
+        actions.className = "ann-item-actions";
+
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "ann-item-edit";
+        editBtn.textContent = isActionable(a) ? "编辑" : "修订";
+        editBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          jumpToAnnotation(a, true);
+        });
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "ann-item-del";
+        delBtn.title = "删除此标注";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          removeAnnById(a.id);
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        meta.appendChild(badges);
+        meta.appendChild(actions);
+
+        var quoteEl = document.createElement("div");
+        quoteEl.className = "ann-item-quote";
+        quoteEl.textContent = a.quote || "[选区]";
+
+        card.appendChild(meta);
+        if (Array.isArray(a.tags) && a.tags.length) {
+          var tRow2 = document.createElement("div");
+          tRow2.className = "ann-item-tags";
+          a.tags.forEach(function (tg) {
+            var sp = document.createElement("span");
+            sp.className = "ann-tag-pill";
+            sp.textContent = tg;
+            tRow2.appendChild(sp);
+          });
+          card.appendChild(tRow2);
+        }
+        card.appendChild(quoteEl);
+        if (a.replace && a.replace.trim()) {
+          var diffEl = document.createElement("div");
+          diffEl.className = "ann-item-diff";
+          diffEl.textContent = "建议改为 → " + a.replace.trim();
+          card.appendChild(diffEl);
+        }
+        if (a.note && a.note.trim()) {
+          var noteEl2 = document.createElement("div");
+          noteEl2.className = "ann-item-note";
+          noteEl2.textContent = a.note.trim();
+          card.appendChild(noteEl2);
+        }
+        card.addEventListener("click", function () { jumpToAnnotation(a, false); });
+        annListEl.appendChild(card);
+      });
+    }
   }
 
-  function buildAiRevisionMarkdown() {
-    var COLOR_NAMES = { yellow: "黄色高亮", blue: "蓝色高亮", red: "红色高亮", green: "绿色高亮" };
-    var sorted = annState.annotations.slice().sort(function (a, b) {
+  function enrichAnnotationForExport(a) {
+    var out = normalizeAnnRecord(a);
+    var scopeEl = findScopeEl(out.scope);
+    if (scopeEl && (!out.pairEn || !out.pairCn || !out.blockKind || !out.topSection)) {
+      var info = collectScopeUnits(scopeEl);
+      var pInfo = resolvePairAndKind(scopeEl, info, out.start, out.end);
+      if (!out.pairId) out.pairId = pInfo.pairId;
+      if (!out.pairIds.length) out.pairIds = pInfo.pairIds;
+      if (!out.blockKind) out.blockKind = pInfo.blockKind;
+      if (!out.pairEn) out.pairEn = pInfo.pairEn;
+      if (!out.pairCn) out.pairCn = pInfo.pairCn;
+      if (!out.section || !out.topSection) {
+        var sInfo = findNearestSectionHeadings(scopeEl, out.start);
+        if (!out.section) out.section = sInfo.section;
+        if (!out.topSection) out.topSection = sInfo.topSection;
+      }
+    }
+    var locLabel = formatLocLabel(out.page);
+    out.locationLabel = locLabel;
+    out.matchedSourceSection = matchSectionFile(out.section, out.topSection, locLabel);
+    out.actionable = isActionable(out);
+    out.actionTypes = describeActionTypes(out);
+    return out;
+  }
+
+  function buildAiRevisionJson(includeHighlightsOpt) {
+    var incHl = (typeof includeHighlightsOpt === "boolean")
+      ? includeHighlightsOpt
+      : !!annState.includeHighlightsInExport;
+    var allEnriched = annState.annotations.slice().sort(function (a, b) {
       if (a.page !== b.page) return a.page - b.page;
       if (a.side !== b.side) return a.side === "en" ? -1 : 1;
-      return a.start - b.start;
+      if (a.start !== b.start) return a.start - b.start;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    }).map(enrichAnnotationForExport);
+
+    var selectedAnns = incHl ? allEnriched : allEnriched.filter(function (a) { return a.actionable; });
+    var filteredOutCount = allEnriched.length - selectedAnns.length;
+
+    var sortedGcs = annState.generalComments.slice().sort(function (a, b) {
+      if (a.level !== b.level) return a.level === "doc" ? -1 : 1;
+      if (a.page !== b.page) return a.page - b.page;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    }).map(function (g) {
+      var rec = normalizeGcRecord(g);
+      rec.matchedSourceSection = rec.level === "section"
+        ? matchSectionFile(rec.section, rec.locationLabel, formatLocLabel(rec.page))
+        : "";
+      return rec;
     });
-    var notedCount = sorted.filter(function (a) { return !!(a.note && a.note.trim()); }).length;
+
+    return {
+      version: 2,
+      docId: docId,
+      seriesId: seriesId,
+      contentHash: contentHash,
+      title: cfg.title || "",
+      doi: cfg.doi || "",
+      sourcePdf: cfg.sourcePdf || "",
+      sourceMd: cfg.sourceMd || "",
+      stage: cfg.stage || "",
+      paged: isPaged,
+      sectionMap: sectionMap,
+      sectionLabels: sectionLabels,
+      includeHighlights: incHl,
+      filteredOutHighlightsCount: filteredOutCount,
+      savedAt: annState.savedAt || Date.now(),
+      exportedAt: new Date().toISOString(),
+      generalComments: sortedGcs,
+      annotations: selectedAnns
+    };
+  }
+
+  function mdQuoteBlock(txt) {
+    return String(txt || "").split("\n").map(function (ln) { return "> " + ln; }).join("\n");
+  }
+
+  function buildAiRevisionMarkdown(includeHighlightsOpt) {
+    var COLOR_NAMES = { yellow: "黄色高亮", blue: "蓝色高亮", red: "红色高亮", green: "绿色高亮" };
+    var pack = buildAiRevisionJson(includeHighlightsOpt);
+    var sorted = pack.annotations;
+    var gcs = pack.generalComments;
+    var strikeCnt = sorted.filter(function (a) { return !!a.strike; }).length;
+    var repCnt = sorted.filter(function (a) { return !!(a.replace && a.replace.trim()); }).length;
+    var noteCnt = sorted.filter(function (a) { return !!(a.note && a.note.trim()); }).length;
+    var tagCnt = sorted.filter(function (a) { return Array.isArray(a.tags) && a.tags.length > 0; }).length;
+
+    var scopeDesc = pack.includeHighlights
+      ? "全部标注（含纯阅读高亮）"
+      : ("仅修订指令（已降噪过滤 " + pack.filteredOutHighlightsCount + " 条纯阅读高亮）");
+    var locUnitWord = isPaged ? "页码、章节、上下文定位与中英配对段落" : "节号、章节、上下文定位与中英配对段落";
+
     var lines = [
-      "# AI 修改批注清单：" + (cfg.title || docStem),
+      "# AI 修订包：" + (cfg.title || docStem),
       "",
-      "- **底本**：" + (cfg.sourcePdf || "未记录"),
+      "- **docId**：`" + docId + "`" + (seriesId ? "（seriesId: `" + seriesId + "` / contentHash: `" + contentHash + "`）" : ""),
+      "- **底本 PDF**：" + (cfg.sourcePdf || "未提供"),
+      "- **源稿 MD**：" + (cfg.sourceMd || "未提供"),
+      "- **所属阶段**：" + (cfg.stage || "未指定"),
+      "- **排版模式**：" + (isPaged ? "按页对照 (paged=true)" : "流式分节 (paged=false)"),
       "- **DOI**：" + (cfg.doi || "无"),
-      "- **导出时间**：" + new Date().toISOString(),
-      "- **标注总数**：" + sorted.length + " 条（含文字批注 " + notedCount + " 条）",
+      "- **导出范围**：" + scopeDesc,
+      "- **修订统计**：宏观总评 " + gcs.length + " 条 · 行内条目 " + sorted.length + " 条（标删 " + strikeCnt + " / 替换 " + repCnt + " / 批注 " + noteCnt + " / 标签 " + tagCnt + "）",
+      "- **导出时间**：" + pack.exportedAt,
       "",
-      "> 请根据以下每条标注的「页码、章节、上下文定位」精确定位原文或中文译文，按「修改批注」执行对应修改：",
+      "> 请根据以下每条修订指令的「" + locUnitWord + "、元素类型与分类标签」精确定位源论文对应位置执行修改：",
       ""
     ];
-    if (!sorted.length) {
-      lines.push("（当前尚无任何标注或批注。）");
+
+    if (!gcs.length && !sorted.length) {
+      if (pack.filteredOutHighlightsCount > 0) {
+        lines.push("（当前无可执行修订指令；另有 " + pack.filteredOutHighlightsCount + " 条纯阅读高亮已被默认降噪过滤，可在标注面板勾选「包含纯阅读高亮」后重导。）");
+      } else {
+        lines.push("（当前尚无任何修订指令或总评。）");
+      }
       return lines.join("\n");
     }
+
+    if (gcs.length) {
+      lines.push("## 宏观总评（文档级 / 章节级）", "");
+      for (var gi = 0; gi < gcs.length; gi++) {
+        var g = gcs[gi];
+        var gTitle = g.level === "doc" ? "全文总评" : ((g.locationLabel || formatLocLabel(g.page)) + " 总评");
+        var gTagStr = g.tags.length ? " · 标签：" + g.tags.join(" / ") : "";
+        lines.push("### 总评 #" + (gi + 1) + "（" + gTitle + gTagStr + "）");
+        if (g.section) lines.push("- **对应章节**：" + g.section);
+        if (g.matchedSourceSection) lines.push("- **匹配源分节**：`" + g.matchedSourceSection + "`");
+        lines.push("- **修订意见**：" + (g.note || "（仅标签）"));
+        lines.push("");
+      }
+    }
+
     var lastPage = null;
     for (var i = 0; i < sorted.length; i++) {
       var a = sorted[i];
       if (a.page !== lastPage) {
         lastPage = a.page;
-        lines.push("## " + (a.page > 0 ? "第 " + a.page + " 页" : "前置说明"), "");
+        lines.push("## " + (a.locationLabel || formatLocLabel(a.page)), "");
       }
       var styles = [];
       if (a.color && COLOR_NAMES[a.color]) styles.push(COLOR_NAMES[a.color]);
       if (a.bold) styles.push("加粗");
       if (a.underline) styles.push("下划线");
-      var styleText = styles.length ? styles.join("+") : "仅文字批注";
       var sideLabel = a.side === "en" ? "英文栏" : "中文栏";
-      var secText = a.section ? " · 章节：" + a.section : "";
-      lines.push("### 标注 #" + (i + 1) + "（" + (a.page > 0 ? "第 " + a.page + " 页" : "前置说明") + " · " + sideLabel + " · " + styleText + secText + "）");
-      lines.push("- **选中文字**：" + (a.quote || "[选区]"));
-      if (a.context) lines.push("- **上下文定位**：" + a.context);
-      lines.push("- **修改批注**：" + (a.note && a.note.trim() ? a.note.trim() : "（仅高亮/样式标记，无文字批注）"));
+      var actLabel = a.actionTypes.join("+");
+      var kindLabel = BLOCK_KIND_LABELS[a.blockKind] || a.blockKind || "正文";
+      var tagPart = (a.tags && a.tags.length) ? (" · 标签：" + a.tags.join("/")) : "";
+      lines.push(
+        "### 修订 #" + (i + 1) + "（" + (a.locationLabel || formatLocLabel(a.page)) +
+        " · " + sideLabel + " · 动作：" + actLabel + tagPart + " · 元素：" + kindLabel + "）"
+      );
+      var secMeta = [];
+      if (a.section) secMeta.push("最近标题：" + a.section);
+      if (a.topSection && a.topSection !== a.section) secMeta.push("所属主节：" + a.topSection);
+      if (secMeta.length) lines.push("- **章节定位**：" + secMeta.join(" | "));
+      if (a.matchedSourceSection) lines.push("- **匹配源分节**：`" + a.matchedSourceSection + "`");
+      if (a.pairIds && a.pairIds.length > 1) {
+        lines.push("- **配对块 ID**：`" + a.pairIds.join("`, `") + "`（元素类型：`" + (a.blockKind || "body") + "`）");
+      } else if (a.pairId) {
+        lines.push("- **配对块 ID**：`" + a.pairId + "`（元素类型：`" + (a.blockKind || "body") + "`）");
+      }
+      if (styles.length) lines.push("- **附带样式**：" + styles.join("+"));
+      if (a.strike) lines.push("- **删除指令**：建议删除以下选中片段");
+      if (a.replace && a.replace.trim()) {
+        lines.push("- **原文 → 建议改为**：");
+        lines.push("  - 原文：" + (a.quote || "[选区]"));
+        lines.push("  - 建议改为：" + a.replace.trim());
+      } else {
+        lines.push("- **选中文字**：" + (a.quote || "[选区]"));
+      }
+      if (a.note && a.note.trim()) {
+        lines.push("- **修改批注**：" + a.note.trim());
+      } else if (!a.actionable) {
+        lines.push("- **修改批注**：（纯阅读高亮/样式标记）");
+      }
+      if (a.pairEn) {
+        lines.push("- **完整配对英文原段（pairEn）**：");
+        lines.push(mdQuoteBlock(a.pairEn));
+      }
+      if (a.pairCn) {
+        lines.push("- **完整配对中文译段（pairCn）**：");
+        lines.push(mdQuoteBlock(a.pairCn));
+      }
+      if (a.context) lines.push("- **局部上下文**：" + a.context);
       lines.push("");
     }
     return lines.join("\n");
@@ -4328,6 +6639,7 @@ JS_TEMPLATE = r"""
   if (saveHtmlBtn) {
     saveHtmlBtn.addEventListener("click", function () {
       downloadTextFile(docStem + "_已标注.html", saveHtmlString(), "text/html;charset=utf-8");
+      markExported();
     });
   }
 
@@ -4336,9 +6648,16 @@ JS_TEMPLATE = r"""
     copyAiBtn.addEventListener("click", function () {
       var md = buildAiRevisionMarkdown();
       function flashCopied() {
+        markExported();
         var orig = copyAiBtn.textContent;
         copyAiBtn.textContent = "已复制 ✓";
         setTimeout(function () { copyAiBtn.textContent = orig; }, 1800);
+      }
+      function flashCopyFailed() {
+        var orig = copyAiBtn.textContent;
+        copyAiBtn.textContent = "复制受限，请点导出";
+        copyAiBtn.title = "当前环境禁止剪贴板写入，请改点「导出 AI 修订包 (MD)」或「保存含标注 HTML」";
+        setTimeout(function () { copyAiBtn.textContent = orig; }, 2600);
       }
       function fallbackCopy() {
         var ta = document.createElement("textarea");
@@ -4347,9 +6666,14 @@ JS_TEMPLATE = r"""
         ta.style.opacity = "0";
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
+        var copiedOk = false;
+        try { copiedOk = !!document.execCommand("copy"); } catch (e) { copiedOk = false; }
         document.body.removeChild(ta);
-        flashCopied();
+        if (copiedOk) {
+          flashCopied();
+        } else {
+          flashCopyFailed();
+        }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(md).then(flashCopied).catch(fallbackCopy);
@@ -4362,23 +6686,17 @@ JS_TEMPLATE = r"""
   var exportMdBtn = document.getElementById("btn-ann-export-md");
   if (exportMdBtn) {
     exportMdBtn.addEventListener("click", function () {
-      downloadTextFile(docStem + "_AI修改批注.md", buildAiRevisionMarkdown(), "text/markdown;charset=utf-8");
+      downloadTextFile(docStem + "_AI修订包.md", buildAiRevisionMarkdown(), "text/markdown;charset=utf-8");
+      markExported();
     });
   }
 
   var exportJsonBtn = document.getElementById("btn-ann-export");
   if (exportJsonBtn) {
     exportJsonBtn.addEventListener("click", function () {
-      var payload = {
-        version: 1,
-        docId: docId,
-        title: cfg.title || "",
-        doi: cfg.doi || "",
-        sourcePdf: cfg.sourcePdf || "",
-        savedAt: annState.savedAt || Date.now(),
-        annotations: annState.annotations
-      };
+      var payload = buildAiRevisionJson();
       downloadTextFile(docStem + "_annotations.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      markExported();
     });
   }
 
@@ -4394,16 +6712,14 @@ JS_TEMPLATE = r"""
         try {
           var parsed = JSON.parse(String(reader.result || "{}"));
           var list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.annotations) ? parsed.annotations : null);
-          if (!list) throw new Error("invalid");
-          annState.annotations = list.filter(function (a) {
+          var gcList = Array.isArray(parsed && parsed.generalComments) ? parsed.generalComments : [];
+          if (!list && !gcList.length) throw new Error("invalid");
+          annState.annotations = (list || []).filter(function (a) {
             return a && typeof a.scope === "string" && typeof a.start === "number" && typeof a.end === "number";
-          }).map(function (a) {
-            return Object.assign({}, a, {
-              note: typeof a.note === "string" ? a.note : "",
-              section: typeof a.section === "string" ? a.section : "",
-              context: typeof a.context === "string" ? a.context : ""
-            });
-          });
+          }).map(normalizeAnnRecord);
+          annState.generalComments = gcList.filter(function (g) {
+            return g && (typeof g.note === "string" || Array.isArray(g.tags));
+          }).map(normalizeGcRecord);
           persistAnnotations();
           renderAllAnnotations();
         } catch (err) {
@@ -4418,69 +6734,83 @@ JS_TEMPLATE = r"""
   var clearAllBtn = document.getElementById("btn-ann-clear-all");
   if (clearAllBtn) {
     clearAllBtn.addEventListener("click", function () {
-      if (!annState.annotations.length) return;
-      if (!window.confirm("确定清空全部 " + annState.annotations.length + " 条标注吗？")) return;
+      var total = annState.annotations.length + annState.generalComments.length;
+      if (!total) return;
+      if (!window.confirm("确定清空全部 " + annState.annotations.length + " 条标注与 " + annState.generalComments.length + " 条总评吗？")) return;
       annState.annotations = [];
+      annState.generalComments = [];
       persistAnnotations();
       renderAllAnnotations();
       hidePopover();
     });
   }
 
+  window.addEventListener("beforeunload", function (e) {
+    if (hasUnexportedChanges()) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      if (annState.noteEditingId && noteInputEl && document.activeElement === noteInputEl) return;
+      if (gcBackdrop && gcBackdrop.classList.contains("open")) {
+        closeGcModal();
+        return;
+      }
+      if ((annState.noteEditingId || annState.draftSel) &&
+          ((noteInputEl && document.activeElement === noteInputEl) ||
+           (replaceInputEl && document.activeElement === replaceInputEl))) {
+        return;
+      }
       hidePopover();
       hideTooltip();
       if (document.body.classList.contains("ann-open")) setAnnDrawerOpen(false);
     }
   });
 
-  // 启动水合：比较内嵌 #pts-saved-annotations 与 localStorage 的 savedAt，取最新
+  // 启动水合：比较内嵌 #pts-saved-annotations 与 localStorage 的 savedAt，向下兼容 v1
   (function hydrateAnnotations() {
-    var embObj = { savedAt: 0, annotations: [] };
+    var embObj = { savedAt: 0, annotations: [], generalComments: [] };
     try {
       var embEl = document.getElementById("pts-saved-annotations");
       if (embEl) {
         var p = JSON.parse(embEl.textContent || "{}");
-        if (Array.isArray(p.annotations)) {
-          embObj.savedAt = typeof p.savedAt === "number" ? p.savedAt : 0;
-          embObj.annotations = p.annotations;
-        }
+        if (Array.isArray(p.annotations)) embObj.annotations = p.annotations;
+        if (Array.isArray(p.generalComments)) embObj.generalComments = p.generalComments;
+        embObj.savedAt = typeof p.savedAt === "number" ? p.savedAt : 0;
       }
     } catch (e) {}
+    annState.embeddedSavedAt = embObj.savedAt;
 
-    var locObj = { savedAt: 0, annotations: [] };
+    var locObj = { savedAt: 0, annotations: [], generalComments: [] };
     try {
-      var rawLoc = safeStorageGet(ANN_STORAGE_KEY);
+      var rawLoc = safeStorageGet(ANN_STORAGE_KEY) || safeStorageGet(ANN_LEGACY_STORAGE_KEY);
       if (rawLoc) {
         var pl = JSON.parse(rawLoc);
-        if (Array.isArray(pl.annotations)) {
-          locObj.savedAt = typeof pl.savedAt === "number" ? pl.savedAt : 0;
-          locObj.annotations = pl.annotations;
-        }
+        if (Array.isArray(pl.annotations)) locObj.annotations = pl.annotations;
+        if (Array.isArray(pl.generalComments)) locObj.generalComments = pl.generalComments;
+        locObj.savedAt = typeof pl.savedAt === "number" ? pl.savedAt : 0;
       }
     } catch (e) {}
 
     if (locObj.savedAt > embObj.savedAt) {
       annState.savedAt = locObj.savedAt;
       annState.annotations = locObj.annotations;
-    } else if (embObj.annotations.length > 0 || embObj.savedAt > 0) {
+      annState.generalComments = locObj.generalComments;
+    } else if (embObj.annotations.length > 0 || embObj.generalComments.length > 0 || embObj.savedAt > 0) {
       annState.savedAt = embObj.savedAt;
       annState.annotations = embObj.annotations;
+      annState.generalComments = embObj.generalComments;
       safeStorageSet(ANN_STORAGE_KEY, JSON.stringify({
-        version: 1,
+        version: 2,
         savedAt: annState.savedAt,
-        annotations: annState.annotations
+        annotations: annState.annotations,
+        generalComments: annState.generalComments
       }));
     }
-    annState.annotations = annState.annotations.map(function (a) {
-      return Object.assign({}, a, {
-        note: typeof a.note === "string" ? a.note : "",
-        section: typeof a.section === "string" ? a.section : "",
-        context: typeof a.context === "string" ? a.context : ""
-      });
-    });
+    annState.annotations = annState.annotations.map(normalizeAnnRecord);
+    annState.generalComments = annState.generalComments.map(normalizeGcRecord);
     renderAllAnnotations();
   })();
 
@@ -4488,19 +6818,55 @@ JS_TEMPLATE = r"""
     getAll: function () {
       return annState.annotations.map(function (a) { return Object.assign({}, a); });
     },
+    getGeneralComments: function () {
+      return annState.generalComments.map(function (g) { return Object.assign({}, g); });
+    },
+    getState: function () {
+      return {
+        docId: docId,
+        seriesId: seriesId,
+        contentHash: contentHash,
+        paged: isPaged,
+        savedAt: annState.savedAt,
+        embeddedSavedAt: annState.embeddedSavedAt,
+        lastExportedAt: annState.lastExportedAt,
+        storageQuotaError: !!annState.storageQuotaError,
+        hasUnexported: hasUnexportedChanges(),
+        includeHighlights: annState.includeHighlightsInExport
+      };
+    },
     applyRange: function (opts) {
       return applyAnnotationRange(opts || {}, false);
     },
     setNote: setAnnotationNote,
+    setRevision: setAnnotationRevision,
+    addGeneralComment: addGeneralComment,
+    removeGeneralComment: removeGeneralComment,
+    clearRange: clearRangeInScope,
+    setIncludeHighlights: function (v) {
+      annState.includeHighlightsInExport = !!v;
+      if (annIncludeHlChk) annIncludeHlChk.checked = annState.includeHighlightsInExport;
+    },
     exportAiMarkdown: buildAiRevisionMarkdown,
+    exportAiJson: buildAiRevisionJson,
     saveHtmlString: saveHtmlString,
+    markExported: markExported,
+    getMathReadableText: getMathReadableText,
     clearAll: function () {
       annState.annotations = [];
+      annState.generalComments = [];
       persistAnnotations();
       renderAllAnnotations();
       hidePopover();
     }
   };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 """
 
@@ -4517,6 +6883,9 @@ def build_html(
     title: str,
     doi: str = "",
     source_pdf: str = "",
+    source_md: str = "",
+    stage: str = "",
+    section_map: dict[str, str] | str | Path | None = None,
     pages_img_dir: Path | None = None,
     structure_path: Path | None = None,
     raw_pages_dir: Path | None = None,
@@ -4524,7 +6893,7 @@ def build_html(
     embed: bool = False,
     theme: str = "light",
 ) -> dict:
-    """将合并后的双语/中文 Markdown 渲染为分页对照 HTML 并返回校验统计字典。"""
+    """将合并后的双语/中文 Markdown 渲染为分页或流式对照 HTML 并返回校验统计字典。"""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_dir = out_path.resolve().parent
@@ -4532,6 +6901,7 @@ def build_html(
     pages_img_dir_p = Path(pages_img_dir) if pages_img_dir is not None else None
     structure_path_p = Path(structure_path) if structure_path is not None else None
     raw_pages_dir_p = Path(raw_pages_dir) if raw_pages_dir is not None else None
+    section_map_dict = _parse_section_map(section_map)
 
     norm_mode = mode if mode in VALID_MODES else "bilingual"
     norm_theme = theme if theme in VALID_THEMES else "light"
@@ -4564,13 +6934,14 @@ def build_html(
     preamble_html = ""
     records: list[dict] = []  # 统一记录各页或各逻辑节数据
     marker_totals: list[int] = []
+    running_in_refs = False
 
     if paged:
         preamble_raw = text[: page_matches[0].start()]
         preamble_clean = _strip_leading_title_preamble(preamble_raw, title)
         if preamble_clean:
             preamble_html, _ = renderer.render(
-                preamble_clean, page_label="pre", collect_toc=False
+                preamble_clean, page_label="pre", collect_toc=False, pair_id="pre-u001"
             )
 
         # 按出现顺序切分并去重合并（避免重复页号造成重复 DOM ID）
@@ -4604,10 +6975,12 @@ def build_html(
                 pno in struct_refs_only and prelim_cn_chars < 15
             )
 
-            en_md, cn_md, en_is_raw, has_quotes = _split_tracks(
+            units, en_md, cn_md, en_is_raw, has_quotes, running_in_refs = _split_tracks_paired(
                 cleaned_md,
+                scope_prefix=f"p{pno}",
                 is_refs_only=is_refs_only,
                 is_figure_only=hint_figure_only,
+                initial_in_refs=running_in_refs,
                 page_num=pno,
                 raw_pages_dir=raw_pages_dir_p,
             )
@@ -4616,6 +6989,7 @@ def build_html(
                 {
                     "page": pno,
                     "label": f"第 {pno} 页",
+                    "units": units,
                     "en_md": en_md,
                     "cn_md": cn_md,
                     "en_is_raw": en_is_raw,
@@ -4629,9 +7003,13 @@ def build_html(
                 }
             )
     else:
-        sections = _split_unpaged_sections(text)
+        sections = _split_unpaged_sections(text, title=title)
         if not sections and text.strip():
-            sections = [("正文", _strip_comments_outside_fences(text).strip())]
+            fallback_body = _strip_comments_outside_fences(
+                _strip_injected_header_h1(text, title)
+            ).strip()
+            if fallback_body:
+                sections = [("正文", fallback_body)]
         for idx, (sec_title, sec_md) in enumerate(sections, start=1):
             (
                 cleaned_md,
@@ -4642,10 +7020,12 @@ def build_html(
                 has_next,
                 next_note,
             ) = _extract_page_markers_and_clean(sec_md)
-            en_md, cn_md, en_is_raw, has_quotes = _split_tracks(
+            units, en_md, cn_md, en_is_raw, has_quotes, running_in_refs = _split_tracks_paired(
                 cleaned_md,
+                scope_prefix=f"sec{idx}",
                 is_refs_only=hint_refs_only,
                 is_figure_only=hint_figure_only,
+                initial_in_refs=running_in_refs,
                 page_num=None,
                 raw_pages_dir=raw_pages_dir_p,
             )
@@ -4653,6 +7033,7 @@ def build_html(
                 {
                     "page": idx,
                     "label": f"第 {idx} 节 · {sec_title}",
+                    "units": units,
                     "en_md": en_md,
                     "cn_md": cn_md,
                     "en_is_raw": en_is_raw,
@@ -4687,6 +7068,7 @@ def build_html(
     cards_html: list[str] = []
     select_options: list[str] = []
     has_any_page_img = False
+    sec_comment_btn_text = "本页总评" if paged else "本节总评"
 
     for rec in records:
         pno = rec["page"]
@@ -4717,30 +7099,62 @@ def build_html(
                 if disp_rel not in broken_links:
                     broken_links.append(disp_rel)
 
-        # 2. 渲染左轨英文 HTML（zh 模式不渲染英文引用轨）
+        # 2. 渲染左轨英文 HTML（按逻辑块单元注入 data-pair-id 与 data-block-kind）
         if norm_mode == "zh":
             en_html = ""
         elif rec["is_figure_only"] and not rec["has_quotes"]:
-            en_html = '<p class="empty-note">(纯插图页，无正文文本)</p>'
-        elif rec["en_md"]:
-            if rec["en_is_raw"]:
-                en_html = f'<div class="raw-page-text">{html.escape(rec["en_md"], quote=False)}</div>'
-            else:
-                en_html, _ = renderer.render(
-                    rec["en_md"], page_label=f"en-{pno}", collect_toc=False
-                )
+            en_html = '<p class="empty-note">（纯插图页，无正文文本）</p>'
+        elif rec["en_is_raw"]:
+            en_html = f'<div class="raw-page-text">{html.escape(rec["en_md"], quote=False)}</div>'
         else:
-            en_html = '<p class="empty-note">（本页无独立英文段落文本，可切换「原页图」查看）</p>'
+            en_parts_html: list[str] = []
+            for u in rec["units"]:
+                for c_md, c_refs in u["en_chunks"]:
+                    part_h, _ = renderer.render(
+                        c_md,
+                        page_label=f"en-{pno}",
+                        collect_toc=False,
+                        pair_id=u["pair_id"],
+                        in_refs=c_refs,
+                    )
+                    if part_h:
+                        en_parts_html.append(part_h)
+            if en_parts_html:
+                en_html = "\n".join(en_parts_html)
+            elif rec["en_md"]:
+                en_html, _ = renderer.render(
+                    rec["en_md"],
+                    page_label=f"en-{pno}",
+                    collect_toc=False,
+                    in_refs=rec["is_refs_only"],
+                )
+            elif paged and has_page_img:
+                en_html = '<p class="empty-note">（本页无独立英文段落文本，可切换「原页图」查看）</p>'
+            elif paged:
+                en_html = '<p class="empty-note">（本页无独立英文段落文本）</p>'
+            else:
+                en_html = '<p class="empty-note">（本节无独立英文段落文本）</p>'
 
         # 3. 渲染右轨中文（或纯参考文献透传）HTML，并同步收集目录与 <figure> 计数
         toc_before = len(renderer.toc_items)
-        if rec["cn_md"]:
-            cn_body_html, fig_count = renderer.render(
-                rec["cn_md"], page_label=pno, collect_toc=True
-            )
+        cn_parts_html: list[str] = []
+        fig_count = 0
+        for u in rec["units"]:
+            for c_md, c_refs in u["cn_chunks"]:
+                part_h, fc = renderer.render(
+                    c_md,
+                    page_label=pno,
+                    collect_toc=True,
+                    pair_id=u["pair_id"],
+                    in_refs=c_refs,
+                )
+                if part_h:
+                    cn_parts_html.append(part_h)
+                fig_count += fc
+        if cn_parts_html:
+            cn_body_html = "\n".join(cn_parts_html)
         else:
-            cn_body_html = '<p class="empty-note">（本页无对应中文段落）</p>'
-            fig_count = 0
+            cn_body_html = f'<p class="empty-note">（本{"页" if paged else "节"}无对应中文段落）</p>'
 
         first_heading_on_page = ""
         if len(renderer.toc_items) > toc_before:
@@ -4767,7 +7181,7 @@ def build_html(
             }
         )
 
-        # 5. 组装页卡 DOM
+        # 5. 组装页/节卡 DOM
         if paged:
             header_title = f"第 {pno} / {total_display} 页"
             opt_text = f"第 {pno} 页" + (
@@ -4793,13 +7207,18 @@ def build_html(
             toggle_btn_html = (
                 '<button type="button" class="btn btn-toggle-left">切换英文文本</button>'
             )
+        sec_gc_btn_html = (
+            f'<button type="button" class="btn btn-sec-comment" data-gc-page="{pno}" '
+            f'title="添加或查看{sec_comment_btn_text}">📝 {sec_comment_btn_text} '
+            f'<span class="ann-count-badge sec-gc-badge" data-gc-badge="{pno}" style="display:none">0</span></button>'
+        )
 
         left_img_html = (
             f'<div class="left-img-box"><img src="{html.escape(page_img_src, quote=True)}" '
             f'alt="第 {pno} 页原图" class="page-img" loading="lazy" data-lightbox="1" '
             f'data-caption="第 {pno} 页原文PDF渲染图"></div>'
             if has_page_img
-            else '<div class="left-img-box"><p class="empty-note">未提供本页原图。</p></div>'
+            else '<div class="left-img-box"><p class="empty-note">未提供原页图。</p></div>'
         )
         scope_prefix = f"p{pno}" if paged else f"sec{pno}"
         left_text_html = (
@@ -4847,7 +7266,7 @@ def build_html(
             f'      <span class="stat-chip">原文 {en_words:,} 词 · 译文 {cn_chars:,} 字</span>\n'
             f'      {"".join(badges)}\n'
             f'    </div>\n'
-            f'    <div class="spread-actions">{toggle_btn_html}</div>\n'
+            f'    <div class="spread-actions">{sec_gc_btn_html}{toggle_btn_html}</div>\n'
             f'  </header>\n'
             f'  <div class="spread-body">\n'
             f'    <div class="pane-left">{left_img_html}{left_text_html}</div>\n'
@@ -4867,7 +7286,7 @@ def build_html(
         )
     else:
         global_stats_text = (
-            f"共 {rendered_pages} 节（未分页） · 原文 {total_en_words:,} 词 · 译文 {total_cn_chars:,} 字"
+            f"共 {rendered_pages} 节（流式） · 原文 {total_en_words:,} 词 · 译文 {total_cn_chars:,} 字"
         )
 
     doi_pill_html = ""
@@ -4890,6 +7309,18 @@ def build_html(
             f'<span class="meta-pill stats-pill" title="{html.escape(source_pdf, quote=True)}">'
             f"底本: {html.escape(pdf_name)}</span>"
         )
+    elif source_md:
+        md_name = Path(source_md).name
+        source_pill_html = (
+            f'<span class="meta-pill stats-pill" title="{html.escape(source_md, quote=True)}">'
+            f"源稿: {html.escape(md_name)}</span>"
+        )
+
+    stage_pill_html = ""
+    if stage and stage.strip():
+        stage_pill_html = (
+            f'<span class="meta-pill stats-pill">阶段: {html.escape(stage.strip())}</span>'
+        )
 
     # 目录条目 HTML
     if renderer.toc_items:
@@ -4908,7 +7339,7 @@ def build_html(
         degraded_banner_html = (
             '<div class="degraded-banner">'
             "提示：当前输入不含分页标记（<code>&lt;!-- page: N --&gt;</code>），"
-            "已按文档一级/二级标题自动分段展示。"
+            "已按文档一级/二级标题自动分节展示。"
             "</div>"
         )
     elif missing_pages:
@@ -4934,30 +7365,55 @@ def build_html(
 
     hide_en_view_cls = " hidden-ctrl" if norm_mode == "zh" else ""
     hide_both_view_cls = " hidden-ctrl" if (norm_mode == "zh" and not has_any_page_img) else ""
-    hide_left_group_cls = " hidden-ctrl" if norm_mode == "zh" else ""
+    hide_left_group_cls = (
+        " hidden-ctrl" if (norm_mode == "zh" or (not paged and not has_any_page_img)) else ""
+    )
     disable_img_btn_attr = "" if has_any_page_img else ' disabled title="未提供整页渲染图"'
 
-    doc_id = hashlib.sha1(
-        f"{title}|{source_pdf}|{expected_pages}|{(merged_md or '')[:200]}".encode("utf-8")
-    ).hexdigest()[:12]
-    clean_stem = re.sub(r"_已标注$", "", out_path.stem) or "document"
+    both_view_label = "双页对照" if paged else "双栏对照"
+    flip_browse_label = "单页翻页" if paged else "单节浏览"
+    prev_nav_label = "‹ 上一页" if paged else "‹ 上一节"
+    next_nav_label = "下一页 ›" if paged else "下一节 ›"
+    select_aria_label = "页面跳转" if paged else "章节跳转"
 
-    config_json = json.dumps(
-        {
-            "pages": [r["page"] for r in records],
-            "mode": norm_mode,
-            "hasAnyPageImg": has_any_page_img,
-            "initialView": initial_view,
-            "initialLeft": initial_left,
-            "initialTheme": norm_theme,
-            "docId": doc_id,
-            "docStem": clean_stem,
-            "title": title,
-            "doi": doi,
-            "sourcePdf": source_pdf,
-        },
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    doc_id, series_id, content_hash = _compute_doc_id(
+        text, title=title, source_pdf=source_pdf, stage=stage
+    )
+    clean_stem = re.sub(r"_已标注$", "", out_path.stem) or "document"
+    section_labels = {str(r["page"]): r["label"] for r in records}
+
+    config_json = (
+        json.dumps(
+            {
+                "pages": [r["page"] for r in records],
+                "paged": paged,
+                "mode": norm_mode,
+                "hasAnyPageImg": has_any_page_img,
+                "initialView": initial_view,
+                "initialLeft": initial_left,
+                "initialTheme": norm_theme,
+                "docId": doc_id,
+                "seriesId": series_id,
+                "contentHash": content_hash,
+                "docStem": clean_stem,
+                "title": title,
+                "doi": doi,
+                "sourcePdf": source_pdf,
+                "sourceMd": source_md,
+                "stage": stage,
+                "sectionMap": section_map_dict,
+                "sectionLabels": section_labels,
+            },
+            ensure_ascii=False,
+        )
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+    )
+
+    quick_tag_buttons_html = "\n        ".join(
+        f'<button type="button" class="ann-tag-btn" data-ann-tag="{t}">{t}</button>'
+        for t in ("改写", "错别字", "核数", "图注", "引文", "删减", "译文")
+    )
 
     theme_options_html = "\n".join(
         f'<option value="{val}"{" selected" if val == norm_theme else ""}>{label}</option>'
@@ -4984,14 +7440,16 @@ def build_html(
         <h1 class="paper-title" title="{html.escape(title, quote=True)}">{html.escape(title)}</h1>
         {doi_pill_html}
         {source_pill_html}
+        {stage_pill_html}
         <span class="meta-pill stats-pill">{html.escape(global_stats_text)}</span>
+        <span class="meta-pill unsaved-pill" id="unsaved-pill" title="存在尚未导出或保存的批注/总评，点击打开标注面板">未导出</span>
         <span class="meta-pill offline-katex-pill" title="未能连接 KaTeX CDN，已自动切换本地等宽公式源码框">离线公式源码模式</span>
       </div>
     </div>
     <div class="toolbar-row">
       <div class="toolbar-controls">
         <div class="btn-group" role="group" aria-label="视图模式">
-          <button type="button" class="btn{hide_both_view_cls}" data-act-view="both">双页对照</button>
+          <button type="button" class="btn{hide_both_view_cls}" data-act-view="both">{both_view_label}</button>
           <button type="button" class="btn" data-act-view="cn">仅中文</button>
           <button type="button" class="btn{hide_en_view_cls}" data-act-view="en">仅英文</button>
         </div>
@@ -5001,19 +7459,20 @@ def build_html(
         </div>
         <div class="btn-group" role="group" aria-label="浏览方式">
           <button type="button" class="btn" data-act-browse="scroll">连续滚动</button>
-          <button type="button" class="btn" data-act-browse="flip">单页翻页</button>
+          <button type="button" class="btn" data-act-browse="flip">{flip_browse_label}</button>
         </div>
         <div class="flip-nav">
-          <button type="button" class="btn" id="btn-prev-page">‹ 上一页</button>
+          <button type="button" class="btn" id="btn-prev-page">{prev_nav_label}</button>
           <span class="stat-chip" id="flip-counter">1 / {max(1, rendered_pages)}</span>
-          <button type="button" class="btn" id="btn-next-page">下一页 ›</button>
+          <button type="button" class="btn" id="btn-next-page">{next_nav_label}</button>
         </div>
-        <select id="page-select" class="tb-select" aria-label="页面跳转">
+        <select id="page-select" class="tb-select" aria-label="{select_aria_label}">
           {"".join(select_options)}
         </select>
       </div>
       <div class="toolbar-controls">
         <button type="button" class="btn" id="btn-toc">目录</button>
+        <button type="button" class="btn" id="btn-doc-comment" title="添加或查看全文宏观修改意见">📝 全文总评 <span class="ann-count-badge" id="doc-gc-count" style="display:none">0</span></button>
         <button type="button" class="btn" id="btn-ann">标注 <span class="ann-count-badge" id="ann-count">0</span></button>
         <div class="btn-group" role="group" aria-label="字号调节">
           <button type="button" class="btn" id="btn-font-down">A-</button>
@@ -5058,9 +7517,9 @@ def build_html(
   </div>
 
   <div class="ann-backdrop" id="ann-backdrop"></div>
-  <aside class="ann-drawer" id="ann-drawer" aria-label="标注面板">
+  <aside class="ann-drawer" id="ann-drawer" aria-label="审读与标注面板">
     <div class="ann-drawer-head">
-      <span>阅读标注</span>
+      <span>审读标注与 AI 修订包</span>
       <button type="button" class="btn" id="btn-ann-close">关闭</button>
     </div>
     <div class="ann-drawer-controls">
@@ -5068,56 +7527,96 @@ def build_html(
         <span>划词弹出工具条</span>
         <input type="checkbox" id="ann-auto-popup" checked>
       </label>
+      <label class="ann-toggle-row" title="默认仅导出标删、替换、批注、标签及总评，过滤纯阅读高亮以减少 AI 噪音">
+        <span>AI 导出包含纯阅读高亮</span>
+        <input type="checkbox" id="ann-export-include-hl">
+      </label>
       <div class="ann-actions-row">
-        <button type="button" class="btn" id="btn-ann-save-html">保存含标注 HTML</button>
-        <button type="button" class="btn" id="btn-ann-copy-ai" title="复制结构化批注，直接粘贴给 AI 修改">复制 AI 批注</button>
-        <button type="button" class="btn" id="btn-ann-export-md" title="导出结构化 Markdown 修改清单，方便发给 AI">导出 AI 清单 (MD)</button>
-        <button type="button" class="btn" id="btn-ann-export">导出 JSON</button>
+        <button type="button" class="btn active" id="btn-ann-export-md" title="导出降噪结构化 Markdown 修订包给 AI">导出 AI 修订包 (MD)</button>
+        <button type="button" class="btn" id="btn-ann-export" title="导出结构化 JSON 修订包（可供脚本提取或二次导入）">导出 AI 修订包 (JSON)</button>
+        <button type="button" class="btn" id="btn-ann-copy-ai" title="复制结构化 AI 修订包到剪贴板">复制 AI 修订包</button>
+        <button type="button" class="btn" id="btn-ann-save-html" title="将全部高亮与修订完整回写进单个 HTML 归档">保存含标注 HTML</button>
         <button type="button" class="btn" id="btn-ann-import">导入 JSON</button>
         <input type="file" id="ann-import-file" accept=".json,application/json" style="display:none">
         <button type="button" class="btn" id="btn-ann-clear-all">清空全部</button>
       </div>
       <div class="ann-filter-row" id="ann-filters">
         <button type="button" class="btn active" data-ann-filter="all">全部</button>
+        <button type="button" class="btn" data-ann-filter="actionable">修订指令</button>
+        <button type="button" class="btn" data-ann-filter="general">总评</button>
+        <button type="button" class="btn" data-ann-filter="edit">删改</button>
         <button type="button" class="btn" data-ann-filter="noted">有批注</button>
         <button type="button" class="btn" data-ann-filter="yellow">黄</button>
         <button type="button" class="btn" data-ann-filter="blue">蓝</button>
         <button type="button" class="btn" data-ann-filter="red">红</button>
         <button type="button" class="btn" data-ann-filter="green">绿</button>
-        <button type="button" class="btn" data-ann-filter="style">仅样式</button>
+        <button type="button" class="btn" data-ann-filter="style">仅高亮/样式</button>
       </div>
     </div>
     <div class="ann-list" id="ann-list"></div>
   </aside>
 
-  <div class="ann-popover" id="ann-popover" role="toolbar" aria-label="划词标注工具条">
+  <div class="ann-popover" id="ann-popover" role="toolbar" aria-label="划词审阅工具条">
     <div class="ann-pop-row">
-      <button type="button" class="ann-swatch" data-ann-color="yellow" title="浅黄高亮" aria-label="浅黄高亮"></button>
+      <button type="button" class="ann-swatch" data-ann-color="yellow" title="浅黄高亮（默认仅阅读标记）" aria-label="浅黄高亮"></button>
       <button type="button" class="ann-swatch" data-ann-color="blue" title="浅蓝高亮" aria-label="浅蓝高亮"></button>
       <button type="button" class="ann-swatch" data-ann-color="red" title="浅红高亮" aria-label="浅红高亮"></button>
       <button type="button" class="ann-swatch" data-ann-color="green" title="浅绿高亮" aria-label="浅绿高亮"></button>
       <span class="ann-pop-sep"></span>
       <button type="button" class="ann-pop-btn" data-ann-toggle="bold" title="加粗"><b>B</b></button>
       <button type="button" class="ann-pop-btn" data-ann-toggle="underline" title="下划线"><u>U</u></button>
+      <button type="button" class="ann-pop-btn" data-ann-toggle="strike" title="删除线（标记拟删除，自动进入 AI 修订包）"><s>S</s></button>
       <span class="ann-pop-sep"></span>
-      <button type="button" class="ann-pop-btn" data-ann-action="note" title="插入或编辑文字批注">💬 批注</button>
+      <button type="button" class="ann-pop-btn" data-ann-action="replace" title="建议替换为新文本">✏️ 替换</button>
+      <button type="button" class="ann-pop-btn" data-ann-action="note" title="插入或编辑修改批注与分类标签">💬 批注</button>
       <button type="button" class="ann-pop-btn" data-ann-action="clear" title="清除标注">清除</button>
     </div>
     <div class="ann-pop-note-preview" id="ann-pop-note-preview"></div>
     <div class="ann-note-editor" id="ann-note-editor">
-      <textarea id="ann-note-input" class="ann-note-input" rows="3" placeholder="输入文字批注 / 修改意见（Ctrl+Enter 保存，Esc 取消）..."></textarea>
+      <div class="ann-field-label">快捷标签（可选，多选，与高亮色解耦）：</div>
+      <div class="ann-tag-picker" id="ann-tag-picker">
+        {quick_tag_buttons_html}
+      </div>
+      <div class="ann-field-label">建议替换为（可选）：</div>
+      <textarea id="ann-replace-input" class="ann-replace-input" rows="2" placeholder="输入建议替换后的文字（留空表示仅标删/批注，不替换）..."></textarea>
+      <div class="ann-field-label">修改批注 / 说明（可选）：</div>
+      <textarea id="ann-note-input" class="ann-note-input" rows="3" placeholder="输入修改意见或说明（Ctrl+Enter 保存，Esc 取消）..."></textarea>
       <div class="ann-note-editor-actions">
-        <button type="button" class="btn" id="btn-ann-note-del" style="display:none">删除批注</button>
+        <button type="button" class="btn" id="btn-ann-note-del" style="display:none">清除修订</button>
         <button type="button" class="btn" id="btn-ann-note-cancel">取消</button>
-        <button type="button" class="btn active" id="btn-ann-note-save">保存批注</button>
+        <button type="button" class="btn active" id="btn-ann-note-save">保存修订</button>
       </div>
     </div>
   </div>
   <div class="ann-tooltip" id="ann-tooltip" role="tooltip"></div>
 
-  <script id="reader-config" type="application/json">{config_json}</script>
-  <script id="pts-saved-annotations" type="application/json">{{"version":1,"savedAt":0,"annotations":[]}}</script>
+  <div class="gc-backdrop" id="gc-backdrop" role="dialog" aria-modal="true" aria-label="宏观总评">
+    <div class="gc-modal" id="gc-modal">
+      <div class="gc-modal-head">
+        <span id="gc-modal-title">全文总评</span>
+        <button type="button" class="btn" id="btn-gc-close">关闭</button>
+      </div>
+      <div class="gc-modal-body">
+        <div class="gc-existing-list" id="gc-existing-list"></div>
+        <div class="gc-form">
+          <div class="ann-field-label">快捷标签（可选）：</div>
+          <div class="ann-tag-picker" id="gc-tag-picker">
+            {quick_tag_buttons_html}
+          </div>
+          <div class="ann-field-label">总评内容（Ctrl+Enter 保存）：</div>
+          <textarea id="gc-note-input" class="ann-note-input" rows="4" placeholder="输入宏观修改意见（如论证结构、章节篇幅、图表联动或术语风格）..."></textarea>
+          <div class="gc-form-actions">
+            <button type="button" class="btn" id="btn-gc-cancel">取消</button>
+            <button type="button" class="btn active" id="btn-gc-save">保存总评</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>{JS_TEMPLATE}</script>
+  <script id="reader-config" type="application/json">{config_json}</script>
+  <script id="pts-saved-annotations" type="application/json">{{"version":2,"savedAt":0,"annotations":[],"generalComments":[]}}</script>
 </body>
 </html>
 """
@@ -5136,6 +7635,9 @@ def build_html(
     return {
         "html_file": str(out_path),
         "paged": paged,
+        "doc_id": doc_id,
+        "series_id": series_id,
+        "content_hash": content_hash,
         "expected_pages": expected_pages,
         "rendered_pages": rendered_pages,
         "page_numbers": page_numbers,
@@ -5174,7 +7676,7 @@ def _load_input_markdown(input_path: Path) -> str:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="分页双语对照 HTML 渲染器")
+    ap = argparse.ArgumentParser(description="分页/流式双语对照 HTML 渲染器")
     ap.add_argument(
         "--input",
         required=True,
@@ -5184,6 +7686,9 @@ def main() -> None:
     ap.add_argument("--title", required=True, help="论文标题")
     ap.add_argument("--doi", default="", help="论文 DOI")
     ap.add_argument("--source-pdf", default="", help="底本 PDF 路径")
+    ap.add_argument("--source-md", default="", help="源论文 Markdown 路径或分节目录（供批注回流定位）")
+    ap.add_argument("--stage", default="", help="所属工作流阶段（如 4_写作 / 7_选刊与投稿）")
+    ap.add_argument("--section-map", default="", help="章节到源分节稿映射（JSON 文件路径或内联 JSON 字符串）")
     ap.add_argument("--pages-img-dir", default=None, help="整页对照图目录（含 pageNN.png）")
     ap.add_argument("--structure", default=None, help="结构.json 路径")
     ap.add_argument("--raw-pages-dir", default=None, help="逐页文本目录（含 第NN页.txt）")
@@ -5209,6 +7714,9 @@ def main() -> None:
         title=args.title,
         doi=args.doi,
         source_pdf=args.source_pdf,
+        source_md=args.source_md,
+        stage=args.stage,
+        section_map=args.section_map,
         pages_img_dir=Path(args.pages_img_dir) if args.pages_img_dir else None,
         structure_path=Path(args.structure) if args.structure else None,
         raw_pages_dir=Path(args.raw_pages_dir) if args.raw_pages_dir else None,
@@ -5218,7 +7726,7 @@ def main() -> None:
     )
 
     print(
-        f"html={result['html_file']} paged={result['paged']} "
+        f"html={result['html_file']} paged={result['paged']} doc_id={result['doc_id']} "
         f"rendered_pages={result['rendered_pages']} expected={result['expected_pages']}"
     )
     print(

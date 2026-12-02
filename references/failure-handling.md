@@ -14,7 +14,9 @@
 | 缺整页图 `missing_page_images` | 确认 `render_figures.py` 传 `--all-pages` 且 `--preview-dpi > 0`，补渲并核 `--pages-img-dir` | `paged=true` 判"需修复" | PDF 页损坏 |
 | `html_broken_links` / 中文路径失效 | 核 `图片/`、`图片/整页/` 相对路径与大小写；用 `render_html.py` 或 `--embed` 重跑 | `--embed` 单文件（>15 MB 用 `--preview-dpi 120`） | — |
 | KaTeX CDN 不可达 / 离线 | 检查双 CDN（BootCDN → jsDelivr）是否被拦截 | 内置降级：等宽底纹框 + "离线公式源码模式"，零报错可交付 | — |
-| 保存含标注 HTML 异常/丢标注 | 勿用 Ctrl+S 覆盖；点「保存含标注 HTML」由纯净快照写入 `#pts-saved-annotations` | 导出 JSON 在原版抽屉导入 | — |
+| 保存含标注 HTML 异常/丢标注 | 勿用 Ctrl+S 覆盖；观察顶栏琥珀色「未导出」徽标，优先点「导出 AI 修订包 (MD/JSON)」或「保存含标注 HTML」（回写尾置 `#pts-saved-annotations`） | 导出 JSON 在原版抽屉导入或交 `extract_annotations.py` 提取 | — |
+| `extract_annotations.py` 返回退出码 `3`（`empty_source`，批注与总评均为空） | 检查用户是否误发未点「保存含标注 HTML」的原 HTML（标注仍留在浏览器 `localStorage`）；请用户回浏览器点击「导出 AI 修订包 (MD/JSON)」或「保存含标注 HTML」再发 | — | 确认用户确无任何批注 |
+| `extract_annotations.py` 返回退出码 `4`（`filtered_empty`，原始有高亮但筛选后为 0） | 默认降噪仅提标删/替换/批注/标签/总评；若需读取纯阅读高亮加 `--include-highlights`，或核对 `--tag` 拼写后重跑 | — | — |
 | 入口 A 无 PDF（`paged=false`） | 先查是否漏下 PDF，能补则补齐走按页模式 | `chunk_split.py --input 底本.md` 出无分页章节 HTML（`paged=false`），标 degraded | 无 PDF 且无 md → `source_unusable` |
 | 横向页或宽表撑破分栏 | 依据 `page_size` 适配；多列表用 GFM 管道表放 `>` 外由 `.table-wrap` 滚动（细节小用 `--preview-dpi 200`） | 灯箱/单页翻页配合缩放并在说明注明横页码 | — |
 | `figure-only` 误预警/低配对/断链 | 保留 `<!-- page-hint: figure-only -->` 且无多余 `>`；按 `merge_verify` 孤立/断链清单修正 | — | — |

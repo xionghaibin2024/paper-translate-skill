@@ -11,9 +11,11 @@
 用法：
   python merge_verify.py --dir <块目录> --out <双语对照.html> \
       --title "Smith2022_植被韧性全球转变" --doi "10.1038/xxx" \
-      --source-pdf <底本PDF路径> [--format html|md|both] \
-      [--pages-img-dir <图片/整页>] [--structure <结构.json>] \
-      [--raw-pages-dir <结构目录>] [--embed] [--theme light|eyecare|sepia|dark]
+      --source-pdf <底本PDF路径> [--source-md <源稿MD路径>] \
+      [--stage <阶段名>] [--section-map <分节映射JSON或路径>] \
+      [--format html|md|both] [--pages-img-dir <图片/整页>] \
+      [--structure <结构.json>] [--raw-pages-dir <结构目录>] \
+      [--embed] [--theme light|eyecare|sepia|dark]
 
 输出：
   <out>（默认 HTML；--format md 时为 MD；--format both 时同时输出 .html 与 .md）
@@ -234,6 +236,9 @@ def main() -> None:
     ap.add_argument("--title", required=True)
     ap.add_argument("--doi", default="")
     ap.add_argument("--source-pdf", default="")
+    ap.add_argument("--source-md", default="", help="源论文 Markdown 路径或分节目录（供批注回流定位）")
+    ap.add_argument("--stage", default="", help="所属工作流阶段（如 4_写作 / 7_选刊与投稿）")
+    ap.add_argument("--section-map", default="", help="章节到源分节稿映射（JSON 文件路径或内联 JSON 字符串）")
     ap.add_argument("--mode", choices=["bilingual", "zh"], default="bilingual")
     ap.add_argument("--format", choices=["html", "md", "both"], default=None,
                     help="输出格式：html / md / both（省略时 .md 后缀推断为 md，其余默认 html）")
@@ -301,7 +306,7 @@ def main() -> None:
 
     parts = [
         f"# {args.title}\n\n"
-        f"<!-- 底本: {args.source_pdf or '未提供'} | DOI: {args.doi or '未探测'} "
+        f"<!-- 底本: {args.source_pdf or args.source_md or '未提供'} | DOI: {args.doi or '未探测'} "
         f"| 生成: {dt.date.today().isoformat()} | 模式: {args.mode} "
         f"| 工具: paper-translate-skill -->\n"
     ]
@@ -330,6 +335,9 @@ def main() -> None:
             title=args.title,
             doi=args.doi,
             source_pdf=args.source_pdf,
+            source_md=args.source_md,
+            stage=args.stage,
+            section_map=args.section_map,
             pages_img_dir=pages_img_dir,
             structure_path=structure_path,
             raw_pages_dir=raw_pages_dir,
@@ -382,6 +390,8 @@ def main() -> None:
         "title": args.title,
         "doi": args.doi,
         "source_pdf": args.source_pdf,
+        "source_md": args.source_md,
+        "stage": args.stage,
         "mode": args.mode,
         "format": fmt,
         "chunks_total": len(nums),
