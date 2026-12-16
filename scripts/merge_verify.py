@@ -248,6 +248,10 @@ def main() -> None:
                     help="结构.json 路径（省略时自动探测 <块目录上级>/结构/结构.json）")
     ap.add_argument("--raw-pages-dir", default=None,
                     help="第NN页.txt 目录（省略时自动探测 <块目录上级>/结构）")
+    ap.add_argument("--prev", default=None,
+                    help="上一版双语对照 HTML、合并译文 Markdown 或译文块目录（启用上轮修改位置标记）")
+    ap.add_argument("--prev-annotations", default=None,
+                    help="可选：上一轮 annotations.json 或 *_已标注.html（仅对未变动处标极简位置锚点）")
     ap.add_argument("--embed", action="store_true",
                     help="将整页图与插图以 base64 内嵌进单个 HTML 文件")
     ap.add_argument("--theme", choices=["light", "eyecare", "sepia", "dark"], default="light",
@@ -318,33 +322,52 @@ def main() -> None:
             parts.append(chunk_text)
     text = "\n\n".join(parts) + "\n"
 
-    if fmt == "html":
-        intermediate_md = src_parent / "合并译文_中间稿.md"
-        intermediate_md.parent.mkdir(parents=True, exist_ok=True)
-        intermediate_md.write_text(text, encoding="utf-8")
-    elif md_out is not None:
-        md_out.write_text(text, encoding="utf-8")
-
     a = analyze(text, out.parent)
 
+    rev_diff_info: dict | None = None
     if fmt in ("html", "both"):
         assert html_out is not None
-        html_res = render_html.build_html(
-            text,
-            html_out,
-            title=args.title,
-            doi=args.doi,
-            source_pdf=args.source_pdf,
-            source_md=args.source_md,
-            stage=args.stage,
-            section_map=args.section_map,
-            pages_img_dir=pages_img_dir,
-            structure_path=structure_path,
-            raw_pages_dir=raw_pages_dir,
-            mode=args.mode,
-            embed=args.embed,
-            theme=args.theme,
+        prev_arg = args.prev.strip() if (args.prev and args.prev.strip()) else None
+        prev_ann_arg = (
+            args.prev_annotations.strip()
+            if (args.prev_annotations and args.prev_annotations.strip())
+            else None
         )
+        rev_exc_types: tuple[type[BaseException], ...] = ()
+        if prev_arg or prev_ann_arg:
+            from revision_diff import RevisionDiffError
+            rev_exc_types = (RevisionDiffError,)
+        # 先执行 build_html（内部先读取 --prev 再写 html_out），随后再落盘合并译文_中间稿.md / md_out，
+        # 彻底避免同目录迭代传入 --prev <同目录>/合并译文_中间稿.md 时先被覆写导致空比对！
+        try:
+            html_res = render_html.build_html(
+                text,
+                html_out,
+                title=args.title,
+                doi=args.doi,
+                source_pdf=args.source_pdf,
+                source_md=args.source_md,
+                stage=args.stage,
+                section_map=args.section_map,
+                pages_img_dir=pages_img_dir,
+                structure_path=structure_path,
+                raw_pages_dir=raw_pages_dir,
+                prev_path=Path(prev_arg) if prev_arg else None,
+                prev_annotations_path=Path(prev_ann_arg) if prev_ann_arg else None,
+                mode=args.mode,
+                embed=args.embed,
+                theme=args.theme,
+            )
+        except rev_exc_types as exc:
+            print(f"对照输入错误：{exc}")
+            sys.exit(2)
+        if fmt == "html":
+            intermediate_md = src_parent / "合并译文_中间稿.md"
+            intermediate_md.parent.mkdir(parents=True, exist_ok=True)
+            intermediate_md.write_text(text, encoding="utf-8")
+        elif md_out is not None:
+            md_out.write_text(text, encoding="utf-8")
+        rev_diff_info = html_res.get("revision_diff")
         pag = {
             "enabled": True,
             "paged": bool(html_res["paged"]),
@@ -359,6 +382,8 @@ def main() -> None:
             "total_cn_chars": int(html_res["total_cn_chars"]),
         }
     else:
+        if md_out is not None:
+            md_out.write_text(text, encoding="utf-8")
         page_markers = PAGE_MARKER_RE.findall(text)
         pag = {"enabled": False}
         if page_markers:
@@ -423,6 +448,8 @@ def main() -> None:
     }
     if md_out is not None:
         verdict["md_file"] = str(md_out)
+    if rev_diff_info and rev_diff_info.get("enabled"):
+        verdict["revision_diff"] = rev_diff_info
 
     report_path = out.parent / "验收.json"
     report_path.write_text(
@@ -449,6 +476,16 @@ def main() -> None:
             f"missing_imgs={len(pag['missing_page_images'])} "
             f"html_broken={len(pag['html_broken_links'])}) "
             f"en_words={pag['total_en_words']} cn_chars={pag['total_cn_chars']}"
+        )
+    if rev_diff_info and rev_diff_info.get("enabled"):
+        rs = rev_diff_info.get("summary") or {}
+        print(
+            f"revision_diff(has_changes={rev_diff_info.get('has_changes')} "
+            f"changed_pages={len(rs.get('changedPages') or [])} "
+            f"cn_spans={rs.get('cnSpans', 0)} en_spans={rs.get('enSpans', 0)} "
+            f"deletions={rs.get('deletions', 0)} figs={rs.get('updatedFigures', 0)} "
+            f"tables={rs.get('updatedTables', 0)} math={rs.get('updatedMath', 0)} "
+            f"fallback_anchors={rs.get('fallbackAnchors', 0)})"
         )
     print(f"overall_pre={overall} report={report_path}")
 

@@ -53,9 +53,9 @@
 5. 公式以 `$...$`/`$$...$$` 重建（对照 `底本.md`），含假设标"待确认"；复杂表看 `整页/pageNN.png` 重建为 GFM 管道表（置 `>` 外）。
 
 ### 8. 合并校验
-运行 `merge_verify.py --dir <工作区>/块 --out <论文名>_双语对照.html --title ... [--doi ...] [--source-pdf ...] [--source-md <源稿路径>] [--stage <阶段>] [--section-map <分节映射JSON或路径>] [--format html|md|both] [--pages-img-dir <图片/整页>] [--structure <结构.json>] [--raw-pages-dir <结构目录>] [--embed] [--theme light|eyecare|sepia|dark]`：
+运行 `merge_verify.py --dir <工作区>/块 --out <论文名>_双语对照.html --title ... [--doi ...] [--source-pdf ...] [--source-md <源稿路径>] [--stage <阶段>] [--section-map <分节映射JSON或路径>] [--prev <上一版HTML或中间稿>] [--prev-annotations <上轮annotations.json或已标注HTML>] [--format html|md|both] [--pages-img-dir <图片/整页>] [--structure <结构.json>] [--raw-pages-dir <结构目录>] [--embed] [--theme light|eyecare|sepia|dark]`：
 - 默认 `--format html` 调用 `render_html.py` 出 HTML（中间稿入 `工作区/合并译文_中间稿.md`）；`both` 出 `.html`+`.md`；`.md` 结尾且省 `--format` 推断 `md`（选项见 [presets.md](presets.md)）。
-- 传入 `--source-md`/`--stage`/`--section-map` 时会透传写入 `#reader-config`，供审读批注自动匹配源论文与分节稿。
+- 传入 `--source-md`/`--stage`/`--section-map` 时会透传写入 `#reader-config`，供审读批注自动匹配源论文与分节稿；多轮修订传入 `--prev`（推荐上一版 HTML）与可选 `--prev-annotations` 时，自动生成可一键隐藏的上轮修改下划线、图表/表格更新角标与 `‹/›` 跳览（不导入旧批注正文）。
 - 核对 `验收.json` 九分面，触发 `需修复` 则按 [failure-handling.md](failure-handling.md) 修复重跑。
 
 ### 9. 验收与 10. 报告

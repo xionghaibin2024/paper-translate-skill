@@ -1,12 +1,12 @@
 # paper-translate-skill
 
-> 论文双语翻译与插图提取技能（v3.0）—— 默认把论文 PDF 或 Markdown 转成**按原 PDF 页 1:1 对照（或流式自动分节）的双语 HTML 阅读器**（支持左栏原页图/可选英文文本切换、逻辑块级中英配对、KaTeX 公式排版、Word 式审阅三件套与 7 项快捷标签、宏观总评、默认降噪 AI 修订包导出、一键「保存含标注 HTML」及零依赖批注反向提取），同时支持 Markdown / 双格式输出，并在过程中按图注定位渲染提取每张正文图与补充图截图、归档补充材料。
+> 论文双语翻译与插图提取技能（v3.1）—— 默认把论文 PDF 或 Markdown 转成**按原 PDF 页 1:1 对照（或流式自动分节）的双语 HTML 阅读器**（支持左栏原页图/可选英文文本切换、逻辑块级中英配对、KaTeX 公式排版、Word 式审阅三件套与 7 项快捷标签、宏观总评、默认降噪 AI 修订包导出、一键「保存含标注 HTML」、零依赖批注反向提取，以及**可一键隐藏的「上轮修改位置」只读参考层**），同时支持 Markdown / 双格式输出，并在过程中按图注定位渲染提取每张正文图与补充图截图、归档补充材料。
 >
-> Bilingual paper translation skill (v3.0): converts academic PDFs or Markdown into a **1:1 PDF-paged (or flowing sectioned) bilingual HTML reader** by default (with original PDF page image / selectable English text toggle, logic-block EN-CN pairing, KaTeX math rendering, Word-style review suite with red strikethrough / structured replacement / 7 quick tags / macro comments, noise-filtered AI revision pack export, one-click annotated HTML export, and zero-dependency annotation extraction), while supporting Markdown / dual output, high-DPI figure & supplementary figure rendering, and supplementary material archival.
+> Bilingual paper translation skill (v3.1): converts academic PDFs or Markdown into a **1:1 PDF-paged (or flowing sectioned) bilingual HTML reader** by default (with original PDF page image / selectable English text toggle, logic-block EN-CN pairing, KaTeX math rendering, Word-style review suite with red strikethrough / structured replacement / 7 quick tags / macro comments, noise-filtered AI revision pack export, one-click annotated HTML export, zero-dependency annotation extraction, and a **toggleable read-only "previous revision location" overlay**), while supporting Markdown / dual output, high-DPI figure & supplementary figure rendering, and supplementary material archival.
 
-适用于 Antigravity / ZCode / Claude Code 等 agent 技能体系（含 `SKILL.md` 状态机契约、`references/*.md` 规范与 `scripts/` 6 个确定性 Python 脚本）。
+适用于 Antigravity / ZCode / Claude Code 等 agent 技能体系（含 `SKILL.md` 状态机契约、`references/*.md` 规范与 `scripts/` 7 个确定性 Python 脚本）。
 
-## 核心特性（v3.0）
+## 核心特性（v3.1）
 
 1. **按原 PDF 页 1:1 对照 + 流式自动分节双模式（默认 HTML 主交付）**：
    - **左栏（英文原页/原文）**：PDF 分页模式下默认展示 150/200 DPI 原 PDF 整页渲染图（保留原刊排版、公式与行号），支持全局与单页一键切换为可选中英文文本；无 PDF 时自动切换为流式分节双语对照模式；
@@ -46,8 +46,9 @@ git clone https://github.com/xionghaibin2024/paper-translate-skill.git ~/.zcode/
 | `scripts/pdf_structure.py` | 逐页文本、图/表注定位（含 `sfig`/`stable`）、边栏行号检测、DOI 探测、文献与 `refs_only_pages` 估计 | `第NN页.txt`、`结构.json`、`图片盘点.txt` |
 | `scripts/render_figures.py` | 300 DPI 渲染法裁图（`FigNN` / `FigSNN` / `EDFig` / `Tab`）+ `--all-pages` 全页参考图 | `FigNN.png`、`FigSNN.png`、`整页/page01..NN.png`、`渲染报告.json` |
 | `scripts/chunk_split.py` | 按 PDF 页切分（`--by-page`，含 350 字只读上下文、行号剥离、`figure-only`）或流式兜底（`--input`） | `块NN_原文.md`、`分块清单.json` |
-| `scripts/render_html.py` | 零依赖按页/流式双语 HTML 渲染引擎（逻辑块配对、公式保护、Word 式审阅三件套、宏观总评与降噪 AI 修订包） | `<论文名>_双语对照.html` |
-| `scripts/merge_verify.py` | 合并译文块、调用 `render_html.py`（支持透传源稿/阶段/分节元数据）、结构化九分面校验与 `验收.json` 生成 | HTML（及可选 MD）、`验收.json` |
+| `scripts/revision_diff.py` | 零依赖上轮修改位置比对引擎（跨页断句缝合 + 词元短间隔桥接 + UTF-16 偏移对齐 + 图表 SHA-256 / 表格 / 公式 Diff + 可选旧批注未改处锚点） | `#pts-revision-diff` JSON 载荷（内嵌供前端渲染） |
+| `scripts/render_html.py` | 零依赖按页/流式双语 HTML 渲染引擎（逻辑块配对、公式保护、Word 式审阅三件套、宏观总评、可隐藏上轮修改痕与降噪 AI 修订包） | `<论文名>_双语对照.html` |
+| `scripts/merge_verify.py` | 合并译文块、调用 `render_html.py`（支持透传源稿/阶段/分节元数据及 `--prev`/`--prev-annotations`）、结构化九分面校验与 `验收.json` 生成 | HTML（及可选 MD）、`验收.json` |
 | `scripts/extract_annotations.py` | 零依赖批注反向提取（尾 256 KB 毫秒级快读 + 自动回退兼容 v2.0/v2.1 旧模板、默认降噪与 `--tag` 筛选） | 结构化 `AI修订包`（`.md` / `.json` / stdout） |
 
 典型命令行流程：
@@ -59,7 +60,8 @@ python scripts/chunk_split.py --by-page --pages-dir 工作区/结构 --out 工�
 # （宿主按 块NN_原文.md 逐页生成 块NN_译文.md）
 python scripts/merge_verify.py --dir 工作区/块 --out 论文名_双语对照.html \
     --title "论文标题" --doi "10.xxxx/..." --source-pdf paper.pdf \
-    [--source-md paper.md --stage draft --section-map sections.json]
+    [--source-md paper.md --stage draft --section-map sections.json] \
+    [--prev 上一版_双语对照.html --prev-annotations 上轮_annotations.json]
 
 # 人类审读后保存 *_已标注.html 或导出 *_annotations.json，无头提取 AI 修订包：
 python scripts/extract_annotations.py 论文名_双语对照_已标注.html --format md --out AI修订包.md
@@ -76,7 +78,10 @@ python scripts/extract_annotations.py 论文名_双语对照_已标注.html --fo
 - **v3.0 升级实测**：
   - 全部 6 个脚本通过 `py_compile` 与内嵌前端脚本 `node --check`，零语法错误；
   - 自动化回归 **78 / 78 通过**（覆盖 6 份真实投稿中间稿 101 张真实插图零错绑、流式双 H1 修复、`docId` 跨日稳定性与同日防碰撞、三代模板 `extract_annotations.py` 兼容提取及安全/边界抗毁）；
-  - 实机 Microsoft Edge Headless CDP **20 / 20 实机验收通过**，零控制台错误（覆盖在线/离线 KaTeX 双态、Word 审阅三件套、7 项快捷标签、全文/章节总评弹窗、保存重载无损水合、缓存满额预警与复制失败保护、4 套主题与 390px 移动端布局）。完整记录见 [验证记录.md](./验证记录.md)。
+  - 实机 Microsoft Edge Headless CDP **20 / 20 实机验收通过**，零控制台错误（覆盖在线/离线 KaTeX 双态、Word 审阅三件套、7 项快捷标签、全文/章节总评弹窗、保存重载无损水合、缓存满额预警与复制失败保护、4 套主题与 390px 移动端布局）。
+- **v3.1 上轮修改位置参考层升级实测**：
+  - 新增零依赖 `scripts/revision_diff.py`，7 个脚本全过 `py_compile` 与 `node --check`；启用 `--prev` / `--prev-annotations` 时静态 `<main>` 字节零污染、`tail_256kb` 尾置快通不变量不变，顶栏提供一键显示/隐藏（`localStorage` 记忆、`?rev=0|1` 支持、打印自动隐藏）与 `‹/›` 可见栏去重导航，悬停仅展示改前原文/已删片段（0 旧批注正文泄露）；
+  - 专项单测 **27 / 27 PASS**、存量回归 **78 / 78 PASS**、新版 Edge CDP **12 / 12 PASS**、存量 Edge CDP **20 / 20 PASS**、零上下文独立对抗盲测 **60 / 60 PASS**（Python 39 + 离线 Edge CDP 21，涵盖跨页断句缝合、非 BMP Unicode UTF-16 偏移、`<li>` 边界隔离、GFM 表格增删行列与大小写变更、XSS 转义与坏输入 fail-closed 退出码 `2`）。完整记录见 [验证记录.md](./验证记录.md)。
 
 ## 限制
 

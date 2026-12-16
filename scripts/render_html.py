@@ -24,6 +24,10 @@ import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 # ---------------------------------------------------------------------------
 # 正则常量
 # ---------------------------------------------------------------------------
@@ -1953,6 +1957,12 @@ CSS_TEMPLATE = r"""
   --ann-blue: #bae6fd;
   --ann-red: #fecaca;
   --ann-green: #bbf7d0;
+  --rev-line: #d97706;
+  --rev-soft: rgba(245, 158, 11, 0.12);
+  --rev-badge-bg: #fffbeb;
+  --rev-badge-ink: #b45309;
+  --rev-badge-border: #f59e0b;
+  --rev-anchor-line: #0d9488;
 }
 
 [data-theme="eyecare"] {
@@ -1983,6 +1993,12 @@ CSS_TEMPLATE = r"""
   --ann-blue: #bae6fd;
   --ann-red: #fecaca;
   --ann-green: #ccefd6;
+  --rev-line: #c26a0a;
+  --rev-soft: rgba(217, 119, 6, 0.11);
+  --rev-badge-bg: #fef7e0;
+  --rev-badge-ink: #9a4d06;
+  --rev-badge-border: #e5a93c;
+  --rev-anchor-line: #0f766e;
 }
 
 [data-theme="sepia"] {
@@ -2013,6 +2029,12 @@ CSS_TEMPLATE = r"""
   --ann-blue: #bae6fd;
   --ann-red: #fca5a5;
   --ann-green: #bbf7d0;
+  --rev-line: #c2410c;
+  --rev-soft: rgba(234, 88, 12, 0.11);
+  --rev-badge-bg: #ffedd5;
+  --rev-badge-ink: #9a3412;
+  --rev-badge-border: #ea580c;
+  --rev-anchor-line: #0f766e;
 }
 
 [data-theme="dark"] {
@@ -2043,6 +2065,12 @@ CSS_TEMPLATE = r"""
   --ann-blue: rgba(56, 189, 248, 0.32);
   --ann-red: rgba(248, 113, 113, 0.34);
   --ann-green: rgba(74, 222, 128, 0.30);
+  --rev-line: #f59e0b;
+  --rev-soft: rgba(245, 158, 11, 0.20);
+  --rev-badge-bg: #3b2608;
+  --rev-badge-ink: #fbbf24;
+  --rev-badge-border: #d97706;
+  --rev-anchor-line: #2dd4bf;
 }
 
 * { box-sizing: border-box; }
@@ -2175,6 +2203,11 @@ body.katex-offline .meta-pill.offline-katex-pill {
   line-height: 1.4;
   border-radius: 7px;
   font-family: inherit;
+}
+
+.tb-select {
+  max-width: 220px;
+  text-overflow: ellipsis;
 }
 
 .btn-group .btn {
@@ -2339,7 +2372,7 @@ body.toc-open .toc-drawer {
   border-radius: 12px;
   box-shadow: var(--shadow);
   overflow: hidden;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 124px;
 }
 
 body[data-browse="flip"] .page-spread {
@@ -2527,7 +2560,7 @@ body[data-mode="zh"] .page-spread[data-has-img="0"] .pane-left {
   color: var(--ink);
   line-height: 1.38;
   margin: 1.15em 0 0.55em;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 124px;
 }
 
 .pane-right .pane-content h1,
@@ -3545,6 +3578,225 @@ body.ann-open .ann-drawer {
   color: #dc2626;
 }
 
+/* Previous-Revision Diff Layer (Read-Only Visual Overlay) */
+.rev-ctrl-group .rev-count-badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rev-badge-bg);
+  color: var(--rev-badge-ink);
+  border: 1px solid var(--rev-badge-border);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+.rev-ctrl-group .btn.active {
+  background: var(--rev-line);
+  border-color: var(--rev-line);
+  color: #ffffff;
+}
+
+.rev-ctrl-group .btn.active .rev-count-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+[data-theme="dark"] .rev-ctrl-group .btn.active {
+  color: #111827;
+}
+
+[data-theme="dark"] .rev-ctrl-group .btn.active .rev-count-badge {
+  background: rgba(17, 24, 39, 0.22);
+  color: #111827;
+}
+
+.rev-nav-pos {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  background: var(--card-bg);
+  white-space: nowrap;
+}
+
+.rev-nav-pos:empty {
+  display: none;
+}
+
+span.pts-rev-mark {
+  border-bottom: 2px solid var(--rev-line);
+  padding-bottom: 1px;
+  border-radius: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.16s ease;
+}
+
+span.pts-rev-mark:hover {
+  background: var(--rev-soft);
+}
+
+span.pts-rev-mark.pts-rev-anchor {
+  border-bottom: 2px dotted var(--rev-anchor-line);
+}
+
+.math-inline.pts-rev-mark {
+  border-bottom: 2px solid var(--rev-line);
+  padding-bottom: 1px;
+}
+
+.math-inline.pts-rev-mark.pts-rev-anchor {
+  border-bottom: 2px dotted var(--rev-anchor-line);
+}
+
+span.pts-rev-del {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 3px;
+  font-size: 0.72em;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--rev-line);
+  background: var(--rev-badge-bg);
+  border: 1px solid var(--rev-badge-border);
+  border-radius: 3px;
+  vertical-align: middle;
+  cursor: help;
+  user-select: none;
+}
+
+@media screen {
+  body:not(.rev-marks-hidden) .fig-card.pts-rev-block-changed,
+  body:not(.rev-marks-hidden) .table-wrap.pts-rev-block-changed,
+  body:not(.rev-marks-hidden) .math-display.pts-rev-block-changed {
+    position: relative;
+    border: 2px solid var(--rev-line);
+    box-shadow: 0 0 0 2px var(--rev-soft);
+  }
+}
+
+.pts-rev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--rev-badge-bg);
+  color: var(--rev-badge-ink);
+  border: 1px solid var(--rev-badge-border);
+  cursor: help;
+  user-select: none;
+}
+
+.fig-card.pts-rev-block-changed > .pts-rev-badge,
+.table-wrap.pts-rev-block-changed > .pts-rev-badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 3;
+}
+
+.pts-rev-math-badge-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 8px;
+  user-select: none;
+}
+
+@media screen {
+  body:not(.rev-marks-hidden) th.pts-rev-cell-changed,
+  body:not(.rev-marks-hidden) td.pts-rev-cell-changed {
+    background: var(--rev-soft);
+    box-shadow: inset 0 -2px 0 var(--rev-line);
+  }
+}
+
+.pts-rev-page-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--rev-badge-bg);
+  color: var(--rev-badge-ink);
+  border: 1px solid var(--rev-badge-border);
+}
+
+.toc-item.toc-has-rev::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rev-line);
+  margin-right: 5px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+@keyframes revPulse {
+  0% { background: rgba(245, 158, 11, 0.38); outline: 3px solid var(--rev-line); outline-offset: 2px; }
+  100% { background: transparent; outline: 3px solid transparent; outline-offset: 6px; }
+}
+
+.pts-rev-pulse {
+  animation: revPulse 1.35s ease-out;
+}
+
+.rev-tooltip {
+  position: fixed;
+  z-index: 268;
+  display: none;
+  max-width: 340px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--rev-badge-border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  pointer-events: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rev-tooltip.open {
+  display: block;
+}
+
+.rev-tooltip-head {
+  font-weight: 700;
+  color: var(--rev-badge-ink);
+  margin-bottom: 2px;
+  font-size: 11.5px;
+}
+
+body.rev-marks-hidden span.pts-rev-mark,
+body.rev-marks-hidden .math-inline.pts-rev-mark {
+  border-bottom-color: transparent !important;
+  background: transparent !important;
+}
+
+body.rev-marks-hidden span.pts-rev-del,
+body.rev-marks-hidden .pts-rev-badge,
+body.rev-marks-hidden .pts-rev-math-badge-wrap,
+body.rev-marks-hidden .pts-rev-page-badge,
+body.rev-marks-hidden .rev-tooltip {
+  display: none !important;
+}
+
+body.rev-marks-hidden .toc-item.toc-has-rev::before {
+  display: none !important;
+}
+
 /* Responsive < 960px */
 @media (max-width: 960px) {
   .spread-body {
@@ -3564,8 +3816,12 @@ body.ann-open .ann-drawer {
 
 /* Print / PDF */
 @media print {
-  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, .ann-tooltip, .gc-backdrop, #btn-ann, #btn-doc-comment, #unsaved-pill, .lightbox, .btn-toggle-left, .btn-sec-comment {
+  .toolbar, .toc-drawer, .toc-backdrop, .ann-drawer, .ann-backdrop, .ann-popover, .ann-tooltip, .rev-tooltip, .rev-ctrl-group, .pts-rev-del, .pts-rev-badge, .pts-rev-math-badge-wrap, .pts-rev-page-badge, .gc-backdrop, #btn-ann, #btn-doc-comment, #unsaved-pill, .lightbox, .btn-toggle-left, .btn-sec-comment {
     display: none !important;
+  }
+  span.pts-rev-mark, .math-inline.pts-rev-mark {
+    border-bottom: 0 !important;
+    background: transparent !important;
   }
   .pts-ann, sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge {
     -webkit-print-color-adjust: exact;
@@ -3709,6 +3965,7 @@ JS_TEMPLATE = r"""
     document.querySelectorAll("[data-act-view]").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-act-view") === v);
     });
+    if (typeof refreshRevNavUI === "function") refreshRevNavUI();
   }
 
   function updateSpreadLeft(card, targetMode) {
@@ -3734,6 +3991,7 @@ JS_TEMPLATE = r"""
     document.querySelectorAll(".page-spread").forEach(function (card) {
       updateSpreadLeft(card, l);
     });
+    if (typeof refreshRevNavUI === "function") refreshRevNavUI();
   }
 
   function applyBrowse(b) {
@@ -3767,6 +4025,7 @@ JS_TEMPLATE = r"""
     });
 
     if (doScroll) {
+      if (typeof hideRevTooltip === "function") hideRevTooltip();
       var target = document.getElementById("page-" + p);
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3802,6 +4061,7 @@ JS_TEMPLATE = r"""
       var nxt = cur === "img" ? "text" : "img";
       state.pageLeft[p] = nxt;
       updateSpreadLeft(card, nxt);
+      if (typeof refreshRevNavUI === "function") refreshRevNavUI();
     });
   });
 
@@ -4063,7 +4323,7 @@ JS_TEMPLATE = r"""
             { left: "$$", right: "$$", display: true },
             { left: "$", right: "$", display: false }
           ],
-          ignoredClasses: ["ann-note-chip", "ann-replace-chip", "ann-strike-badge", "ann-math-chips"],
+          ignoredClasses: ["ann-note-chip", "ann-replace-chip", "ann-strike-badge", "ann-math-chips", "pts-rev-del", "pts-rev-badge", "pts-rev-math-badge-wrap"],
           throwOnError: false,
           strict: false
         });
@@ -4297,7 +4557,11 @@ JS_TEMPLATE = r"""
       el.classList.contains("ann-note-chip") ||
       el.classList.contains("ann-replace-chip") ||
       el.classList.contains("ann-strike-badge") ||
-      el.classList.contains("ann-math-chips")
+      el.classList.contains("ann-math-chips") ||
+      el.classList.contains("pts-rev-del") ||
+      el.classList.contains("pts-rev-badge") ||
+      el.classList.contains("pts-rev-math-badge-wrap") ||
+      el.classList.contains("pts-rev-page-badge")
     ) {
       return true;
     }
@@ -6769,6 +7033,558 @@ JS_TEMPLATE = r"""
     }
   });
 
+  // -------------------------------------------------------------------------
+  // 上轮修改位置只读视觉参考层（纯客户端叠加，零污染静态正文与本轮批注）
+  // -------------------------------------------------------------------------
+  var REV_STORAGE_KEY = "pts_rev_visible_" + docId;
+  var revData = null;
+  try {
+    var revEl = document.getElementById("pts-revision-diff");
+    if (revEl && revEl.textContent) {
+      revData = JSON.parse(revEl.textContent);
+    }
+  } catch (e) {
+    revData = null;
+  }
+
+  var revCtrlGroup = document.getElementById("rev-ctrl-group");
+  var revToggleBtn = document.getElementById("btn-rev-toggle");
+  var revCountEl = document.getElementById("rev-count");
+  var revPrevBtn = document.getElementById("btn-rev-prev");
+  var revNextBtn = document.getElementById("btn-rev-next");
+  var revNavPosEl = document.getElementById("rev-nav-pos");
+  var revTooltipEl = document.getElementById("rev-tooltip");
+
+  var revState = {
+    enabled: !!(revData && revData.enabled && revData.hasChanges),
+    visible: true,
+    navTargets: [],
+    navIndex: -1,
+    seq: 0
+  };
+
+  if (revState.enabled) {
+    var qRev = qs.get("rev");
+    if (qRev === "0" || qRev === "false") {
+      revState.visible = false;
+    } else if (qRev === "1" || qRev === "true") {
+      revState.visible = true;
+    } else {
+      var savedRev = safeStorageGet(REV_STORAGE_KEY);
+      if (savedRev === "0") revState.visible = false;
+    }
+  }
+
+  function hideRevTooltip() {
+    if (revTooltipEl) revTooltipEl.classList.remove("open");
+  }
+
+  function setRevVisible(vis, persistFlag) {
+    revState.visible = !!vis;
+    document.body.classList.toggle("rev-marks-hidden", !revState.visible);
+    if (revToggleBtn) {
+      revToggleBtn.classList.toggle("active", revState.visible);
+      revToggleBtn.title = revState.visible ? "点击隐藏上一次修改位置标记" : "点击显示上一次修改位置标记";
+    }
+    if (!revState.visible) hideRevTooltip();
+    if (persistFlag !== false) {
+      safeStorageSet(REV_STORAGE_KEY, revState.visible ? "1" : "0");
+    }
+    refreshRevNavUI();
+  }
+
+  function makeRevTipMeta(kind, oldText, customTip) {
+    if (customTip) {
+      var headMap = {
+        figure_updated: "图表已更新",
+        figure_added: "新增图表",
+        table_updated: "表格已更新",
+        table_added: "新增表格",
+        math_updated: "公式已更新",
+        math_added: "新增公式"
+      };
+      return { head: headMap[kind] || "上轮更新", body: customTip };
+    }
+    if (kind === "delete") {
+      return { head: "改前已删", body: oldText || "（已删减片段）" };
+    }
+    if (kind === "added" || kind === "insert") {
+      return { head: "上轮新增", body: "该内容为上一轮修改后新增" };
+    }
+    if (kind === "prev_anchor") {
+      return {
+        head: "上轮标注处",
+        body: (revData && revData.prevLabel)
+          ? "上轮曾标注此位置（本轮文本未变动）"
+          : "上轮曾标注此位置（未提供上一版正文对照）"
+      };
+    }
+    return {
+      head: "上轮修改 · 改前原文",
+      body: oldText || "该片段相对上一版已改写"
+    };
+  }
+
+  function appendDelMarkerToBlockEnd(blockEl, delNode) {
+    if (!blockEl) return;
+    if (blockEl.tagName === "FIGURE") {
+      var fc = blockEl.querySelector("figcaption");
+      if (fc) { fc.appendChild(delNode); return; }
+    }
+    if (blockEl.tagName === "UL" || blockEl.tagName === "OL") {
+      var lis = blockEl.querySelectorAll("li");
+      if (lis.length) { lis[lis.length - 1].appendChild(delNode); return; }
+    }
+    blockEl.appendChild(delNode);
+  }
+
+  function renderBlockRevisionEntries(blockEl, scopeId, blockIdx, pageNum, side, entries) {
+    if (!blockEl || !entries || !entries.length) return;
+    var blockKey = scopeId + "#" + String(blockIdx);
+    var info = collectScopeUnits(blockEl);
+    var totalLen = info.totalLen;
+
+    var spans = [];
+    var dels = [];
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      revState.seq += 1;
+      var rid = "rev_" + revState.seq;
+      if (e.kind === "delete") {
+        dels.push({
+          revId: rid,
+          pos: Math.max(0, Math.min(e.start || 0, totalLen)),
+          kind: "delete",
+          oldText: e.oldText || "",
+          pairId: e.pairId || ""
+        });
+      } else {
+        var s = Math.max(0, Math.min(e.start || 0, totalLen));
+        var en = Math.max(0, Math.min(e.end || 0, totalLen));
+        if (en > s) {
+          spans.push({
+            revId: rid,
+            start: s,
+            end: en,
+            kind: e.kind || "replace",
+            oldText: e.oldText || "",
+            pairId: e.pairId || ""
+          });
+        }
+      }
+    }
+
+    function createDelEl(d) {
+      var sp = document.createElement("span");
+      sp.className = "pts-rev-del";
+      sp.textContent = "▾";
+      sp.setAttribute("data-rev-id", d.revId);
+      sp.setAttribute("data-rev-bkey", blockKey);
+      sp.setAttribute("data-rev-kind", "delete");
+      sp.setAttribute("data-rev-old", d.oldText);
+      sp.setAttribute("data-rev-page", String(pageNum));
+      sp.setAttribute("data-rev-side", side);
+      if (d.pairId) sp.setAttribute("data-rev-pair", d.pairId);
+      return sp;
+    }
+
+    function setRevAttrs(el, spItem) {
+      el.classList.add("pts-rev-mark");
+      if (spItem.kind === "prev_anchor") el.classList.add("pts-rev-anchor");
+      el.setAttribute("data-rev-id", spItem.revId);
+      el.setAttribute("data-rev-bkey", blockKey);
+      el.setAttribute("data-rev-kind", spItem.kind);
+      if (spItem.oldText) el.setAttribute("data-rev-old", spItem.oldText);
+      el.setAttribute("data-rev-page", String(pageNum));
+      el.setAttribute("data-rev-side", side);
+      if (spItem.pairId) el.setAttribute("data-rev-pair", spItem.pairId);
+    }
+
+    var insertedDelIds = {};
+    for (var ui = 0; ui < info.units.length; ui++) {
+      var u = info.units[ui];
+      var ovSpans = spans.filter(function (sg) { return sg.start < u.end && sg.end > u.start; });
+      var unitDels = dels.filter(function (d) {
+        if (insertedDelIds[d.revId]) return false;
+        return d.pos >= u.start && (d.pos < u.end || (ui === info.units.length - 1 && d.pos === u.end));
+      });
+      if (!ovSpans.length && !unitDels.length) continue;
+
+      if (u.type === "math") {
+        if (ovSpans.length) {
+          setRevAttrs(u.el, ovSpans[0]);
+        }
+        for (var md = 0; md < unitDels.length; md++) {
+          insertedDelIds[unitDels[md].revId] = true;
+          var delElM = createDelEl(unitDels[md]);
+          if (unitDels[md].pos <= u.start && u.el.parentNode) {
+            u.el.parentNode.insertBefore(delElM, u.el);
+          } else if (u.el.parentNode) {
+            u.el.parentNode.insertBefore(delElM, u.el.nextSibling);
+          }
+        }
+        continue;
+      }
+
+      var rawTxt = u.node.nodeValue || "";
+      if (!u.node.parentNode) continue;
+      var cutsMap = {};
+      cutsMap[u.start] = true;
+      cutsMap[u.end] = true;
+      ovSpans.forEach(function (sg) {
+        cutsMap[Math.max(u.start, sg.start)] = true;
+        cutsMap[Math.min(u.end, sg.end)] = true;
+      });
+      unitDels.forEach(function (d) {
+        cutsMap[Math.max(u.start, Math.min(u.end, d.pos))] = true;
+      });
+      var cuts = Object.keys(cutsMap).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+
+      var frag = document.createDocumentFragment();
+      for (var ci = 0; ci < cuts.length; ci++) {
+        var cPos = cuts[ci];
+        for (var di = 0; di < unitDels.length; di++) {
+          if (!insertedDelIds[unitDels[di].revId] && unitDels[di].pos === cPos) {
+            insertedDelIds[unitDels[di].revId] = true;
+            frag.appendChild(createDelEl(unitDels[di]));
+          }
+        }
+        if (ci >= cuts.length - 1) break;
+        var segS = cPos;
+        var segE = cuts[ci + 1];
+        if (segE <= segS) continue;
+        var sliceStr = rawTxt.slice(segS - u.start, segE - u.start);
+        var activeSp = null;
+        for (var si = 0; si < ovSpans.length; si++) {
+          if (ovSpans[si].start <= segS && ovSpans[si].end >= segE) {
+            activeSp = ovSpans[si];
+            break;
+          }
+        }
+        if (activeSp && sliceStr.length > 0) {
+          var mk = document.createElement("span");
+          setRevAttrs(mk, activeSp);
+          mk.appendChild(document.createTextNode(sliceStr));
+          frag.appendChild(mk);
+        } else {
+          frag.appendChild(document.createTextNode(sliceStr));
+        }
+      }
+      u.node.parentNode.replaceChild(frag, u.node);
+    }
+
+    // 兜底：若存在落在块尾或空块内的删除微标
+    dels.forEach(function (d) {
+      if (!insertedDelIds[d.revId]) {
+        insertedDelIds[d.revId] = true;
+        appendDelMarkerToBlockEnd(blockEl, createDelEl(d));
+      }
+    });
+  }
+
+  function renderAllRevisionMarks() {
+    if (!revState.enabled || !revData) return;
+
+    // 1. 渲染行内下划线与删减微标
+    var scopesMap = revData.scopes || {};
+    Object.keys(scopesMap).forEach(function (scopeId) {
+      var scopeEl = findScopeEl(scopeId);
+      if (!scopeEl) return;
+      var pageNum = parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10) || 0;
+      var side = scopeEl.getAttribute("data-ann-side") || (/-en$/.test(scopeId) ? "en" : "cn");
+      var list = scopesMap[scopeId] || [];
+      var byBlock = {};
+      list.forEach(function (entry) {
+        var bi = entry.blockIdx;
+        if (typeof bi !== "number" || bi < 0) return;
+        if (!byBlock[bi]) byBlock[bi] = [];
+        byBlock[bi].push(entry);
+      });
+      var blockKeys = Object.keys(byBlock).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+      blockKeys.forEach(function (bi) {
+        var blkEl = scopeEl.children[bi];
+        if (!blkEl) return;
+        renderBlockRevisionEntries(blkEl, scopeId, bi, pageNum, side, byBlock[bi]);
+      });
+    });
+
+    // 2. 渲染 GFM 表格单元格级改动标记（先于任何向 scope 插入兄弟节点的操作，保证 blockIdx 精确不变）
+    var cells = revData.tableCells || [];
+    cells.forEach(function (c) {
+      var scopeEl = findScopeEl(c.scope);
+      if (!scopeEl) return;
+      var blkEl = scopeEl.children[c.blockIdx];
+      if (!blkEl) return;
+      var tbl = blkEl.tagName === "TABLE" ? blkEl : blkEl.querySelector("table");
+      if (!tbl) return;
+      var rows = tbl.querySelectorAll("tr");
+      var tr = rows[c.row];
+      if (!tr) return;
+      var tds = tr.querySelectorAll("th, td");
+      var cellEl = tds[c.col];
+      if (!cellEl) return;
+      var cPage = c.page || parseInt(scopeEl.getAttribute("data-ann-page") || "0", 10) || 0;
+      var cSide = c.side || scopeEl.getAttribute("data-ann-side") || (/-en$/.test(c.scope || "") ? "en" : "cn");
+      cellEl.classList.add("pts-rev-cell-changed");
+      cellEl.setAttribute("data-rev-kind", c.oldText ? "replace" : "added");
+      cellEl.setAttribute("data-rev-page", String(cPage));
+      cellEl.setAttribute("data-rev-side", cSide);
+      cellEl.setAttribute("data-rev-bkey", (c.scope || "") + "#badge#" + String(c.blockIdx));
+      if (c.pairId) cellEl.setAttribute("data-rev-pair", c.pairId);
+      if (c.oldText) cellEl.setAttribute("data-rev-old", c.oldText);
+    });
+
+    // 3. 预解析图表/表格/块级公式节点，再统一注入外框与「已更新」角标（避免兄弟插入影响后续 blockIdx）
+    var badges = revData.blockBadges || [];
+    var resolvedBadges = [];
+    badges.forEach(function (bdg) {
+      var scopeEl = findScopeEl(bdg.scope);
+      if (!scopeEl) return;
+      var blkEl = scopeEl.children[bdg.blockIdx];
+      if (!blkEl) return;
+      resolvedBadges.push({ bdg: bdg, blkEl: blkEl });
+    });
+    var VOID_BADGE_TAGS = { IMG: 1, HR: 1, BR: 1, INPUT: 1, META: 1, LINK: 1 };
+    resolvedBadges.forEach(function (item) {
+      var bdg = item.bdg;
+      var blkEl = item.blkEl;
+      revState.seq += 1;
+      var rid = "rev_" + revState.seq;
+      blkEl.classList.add("pts-rev-block-changed");
+
+      var pill = document.createElement("span");
+      pill.className = "pts-rev-badge";
+      pill.textContent = bdg.label || "已更新";
+      pill.setAttribute("data-rev-id", rid);
+      pill.setAttribute("data-rev-bkey", (bdg.scope || "") + "#badge#" + String(bdg.blockIdx));
+      pill.setAttribute("data-rev-kind", bdg.kind || "figure_updated");
+      pill.setAttribute("data-rev-tip", bdg.tip || "上轮已更新");
+      pill.setAttribute("data-rev-page", String(bdg.page || 0));
+      pill.setAttribute("data-rev-side", bdg.side || "cn");
+      if (bdg.pairId) pill.setAttribute("data-rev-pair", bdg.pairId);
+
+      if (blkEl.classList.contains("math-display") || blkEl.tagName === "TABLE" || VOID_BADGE_TAGS[blkEl.tagName]) {
+        var wrap = document.createElement("div");
+        wrap.className = "pts-rev-math-badge-wrap";
+        wrap.appendChild(pill);
+        if (blkEl.parentNode) {
+          var refNode = blkEl.tagName === "TABLE" ? blkEl : blkEl.nextSibling;
+          blkEl.parentNode.insertBefore(wrap, refNode);
+        }
+      } else {
+        blkEl.insertBefore(pill, blkEl.firstChild);
+      }
+    });
+
+    // 4. 在有改动页/节的页眉显示「本页有改 / 本节有改」轻角标，并在目录打圆点
+    var changedPages = (revData.summary && Array.isArray(revData.summary.changedPages))
+      ? revData.summary.changedPages
+      : [];
+    var pageBadgeTxt = isPaged ? "本页有改" : "本节有改";
+    var pageSet = {};
+    changedPages.forEach(function (pno) {
+      pageSet[String(pno)] = true;
+      var card = document.getElementById("page-" + pno);
+      if (!card) return;
+      var titleGroup = card.querySelector(".spread-title-group");
+      if (titleGroup && !titleGroup.querySelector(".pts-rev-page-badge")) {
+        var pb = document.createElement("span");
+        pb.className = "pts-rev-page-badge";
+        pb.textContent = pageBadgeTxt;
+        titleGroup.appendChild(pb);
+      }
+    });
+    document.querySelectorAll(".toc-item").forEach(function (a) {
+      var pg = a.getAttribute("data-page") || "";
+      if (pageSet[pg]) a.classList.add("toc-has-rev");
+    });
+
+    if (revCtrlGroup) revCtrlGroup.classList.remove("hidden-ctrl");
+    setRevVisible(revState.visible, false);
+  }
+
+  function isRevElLogicallyVisible(el) {
+    var side = el.getAttribute("data-rev-side") || "cn";
+    if (side === "cn") {
+      return state.view !== "en";
+    }
+    if (state.view === "cn") return false;
+    var card = el.closest ? el.closest(".page-spread") : null;
+    if (!card) return true;
+    var leftMode = card.getAttribute("data-left") || state.left;
+    return leftMode === "text";
+  }
+
+  function collectVisibleRevTargets() {
+    if (!revState || !revState.enabled) return [];
+    var all = document.querySelectorAll(".pts-rev-mark, .pts-rev-del, .pts-rev-badge");
+    var seenStopKeys = {};
+    var visibleList = [];
+    var visibleCnPairs = {};
+
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var rid = el.getAttribute("data-rev-id") || "";
+      var bkey = el.getAttribute("data-rev-bkey") || rid;
+      if (bkey && seenStopKeys[bkey]) continue;
+      if (!isRevElLogicallyVisible(el)) continue;
+      if (bkey) seenStopKeys[bkey] = true;
+      var side = el.getAttribute("data-rev-side") || "cn";
+      var pid = el.getAttribute("data-rev-pair") || "";
+      if (side === "cn" && pid) visibleCnPairs[pid] = true;
+      visibleList.push({
+        el: el,
+        revId: rid,
+        side: side,
+        pairId: pid,
+        page: parseInt(el.getAttribute("data-rev-page") || "0", 10) || 0
+      });
+    }
+
+    // 双栏同时可见时，若同配对块中文栏已有修改痕，则英文栏去重不重复停靠
+    var deduped = visibleList.filter(function (item) {
+      if (item.side === "en" && state.view === "both" && item.pairId && visibleCnPairs[item.pairId]) {
+        return false;
+      }
+      return true;
+    });
+    return deduped;
+  }
+
+  function refreshRevNavUI() {
+    if (!revState || !revState.enabled) return;
+    revState.navTargets = collectVisibleRevTargets();
+    var cnt = revState.navTargets.length;
+    if (revCountEl) revCountEl.textContent = String(cnt);
+    if (revState.navIndex >= cnt) revState.navIndex = cnt > 0 ? 0 : -1;
+    var navDisabled = !revState.visible || cnt === 0;
+    if (revPrevBtn) revPrevBtn.disabled = navDisabled;
+    if (revNextBtn) revNextBtn.disabled = navDisabled;
+    if (revNavPosEl) {
+      revNavPosEl.textContent = (revState.visible && revState.navIndex >= 0 && cnt > 0)
+        ? ((revState.navIndex + 1) + "/" + cnt)
+        : "";
+    }
+  }
+
+  function jumpToRevIndex(nextIdx) {
+    if (!revState || !revState.enabled) return;
+    hideRevTooltip();
+    if (!revState.visible) setRevVisible(true, true);
+    revState.navTargets = collectVisibleRevTargets();
+    var cnt = revState.navTargets.length;
+    if (!cnt) return;
+    var idx = ((nextIdx % cnt) + cnt) % cnt;
+    revState.navIndex = idx;
+    var item = revState.navTargets[idx];
+    if (item.page > 0) {
+      setActivePage(item.page, false);
+    }
+    var targetEl = item.el;
+    if (targetEl && targetEl.classList.contains("pts-rev-badge") && targetEl.parentNode) {
+      targetEl = targetEl.closest(".pts-rev-block-changed") || targetEl;
+    }
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      targetEl.classList.remove("pts-rev-pulse");
+      void targetEl.offsetWidth;
+      targetEl.classList.add("pts-rev-pulse");
+      setTimeout(function () { targetEl.classList.remove("pts-rev-pulse"); }, 1400);
+    }
+    refreshRevNavUI();
+  }
+
+  if (revToggleBtn) {
+    revToggleBtn.addEventListener("click", function () {
+      setRevVisible(!revState.visible, true);
+    });
+  }
+  if (revPrevBtn) {
+    revPrevBtn.addEventListener("click", function () {
+      var cur = revState.navIndex < 0 ? -1 : revState.navIndex - 1;
+      jumpToRevIndex(cur);
+    });
+  }
+  if (revNextBtn) {
+    revNextBtn.addEventListener("click", function () {
+      var cur = revState.navIndex < 0 ? 0 : revState.navIndex + 1;
+      jumpToRevIndex(cur);
+    });
+  }
+
+  document.addEventListener("mouseover", function (e) {
+    if (!revState.enabled || !revState.visible || !revTooltipEl) return;
+    if (popoverEl && popoverEl.classList.contains("open")) return;
+    if (tooltipEl && tooltipEl.classList.contains("open")) return;
+    var annHit = e.target.closest ? e.target.closest(
+      "sup.ann-note-chip, span.ann-replace-chip, span.ann-strike-badge, .pts-ann.ann-has-note, .pts-ann.ann-has-replace, .pts-ann.ann-strike"
+    ) : null;
+    if (annHit) { hideRevTooltip(); return; }
+    var target = e.target.closest ? e.target.closest(
+      ".pts-rev-del, .pts-rev-badge, .pts-rev-cell-changed, .pts-rev-mark"
+    ) : null;
+    if (!target) return;
+    var kind = target.getAttribute("data-rev-kind") || "replace";
+    var oldText = target.getAttribute("data-rev-old") || "";
+    var customTip = target.getAttribute("data-rev-tip") || "";
+    var meta = makeRevTipMeta(kind, oldText, customTip);
+
+    revTooltipEl.innerHTML = "";
+    var hd = document.createElement("div");
+    hd.className = "rev-tooltip-head";
+    hd.textContent = meta.head;
+    var bd = document.createElement("div");
+    bd.textContent = meta.body;
+    revTooltipEl.appendChild(hd);
+    revTooltipEl.appendChild(bd);
+    revTooltipEl.classList.add("open");
+
+    var r = target.getBoundingClientRect();
+    var tw = revTooltipEl.offsetWidth || 260;
+    var th = revTooltipEl.offsetHeight || 56;
+    var lx = Math.max(8, Math.min(r.left, window.innerWidth - tw - 8));
+    var ty = r.top - th - 8;
+    if (ty < 80) ty = Math.min(window.innerHeight - th - 8, r.bottom + 8);
+    revTooltipEl.style.left = Math.round(lx) + "px";
+    revTooltipEl.style.top = Math.round(ty) + "px";
+  });
+
+  document.addEventListener("mouseout", function (e) {
+    if (!revTooltipEl) return;
+    var fromEl = e.target.closest ? e.target.closest(
+      ".pts-rev-del, .pts-rev-badge, .pts-rev-cell-changed, .pts-rev-mark"
+    ) : null;
+    if (!fromEl) return;
+    var rel = e.relatedTarget;
+    if (rel && fromEl.contains(rel)) return;
+    hideRevTooltip();
+  });
+
+  window.addEventListener("scroll", hideRevTooltip, { passive: true });
+
+  // 先在纯净 DOM 上叠加只读上轮修改痕，再水合本轮审阅批注（两层零偏移冲突）
+  renderAllRevisionMarks();
+
+  window.__ptsRev = {
+    isEnabled: function () { return !!revState.enabled; },
+    isVisible: function () { return !!revState.visible; },
+    setVisible: function (v) { setRevVisible(!!v, true); },
+    getSummary: function () { return revData ? Object.assign({}, revData.summary || {}) : null; },
+    getVisibleTargetsCount: function () {
+      revState.navTargets = collectVisibleRevTargets();
+      return revState.navTargets.length;
+    },
+    getNavIndex: function () { return revState.navIndex; },
+    next: function () {
+      var cur = revState.navIndex < 0 ? 0 : revState.navIndex + 1;
+      jumpToRevIndex(cur);
+    },
+    prev: function () {
+      var cur = revState.navIndex < 0 ? -1 : revState.navIndex - 1;
+      jumpToRevIndex(cur);
+    }
+  };
+
   // 启动水合：比较内嵌 #pts-saved-annotations 与 localStorage 的 savedAt，向下兼容 v1
   (function hydrateAnnotations() {
     var embObj = { savedAt: 0, annotations: [], generalComments: [] };
@@ -6889,6 +7705,8 @@ def build_html(
     pages_img_dir: Path | None = None,
     structure_path: Path | None = None,
     raw_pages_dir: Path | None = None,
+    prev_path: Path | str | None = None,
+    prev_annotations_path: Path | str | None = None,
     mode: str = "bilingual",
     embed: bool = False,
     theme: str = "light",
@@ -7069,6 +7887,32 @@ def build_html(
     select_options: list[str] = []
     has_any_page_img = False
     sec_comment_btn_text = "本页总评" if paged else "本节总评"
+    want_rev_diff = bool(
+        (prev_path is not None and str(prev_path).strip())
+        or (prev_annotations_path is not None and str(prev_annotations_path).strip())
+    )
+    rev_diff_mod = None
+    new_scope_pages: list = []
+    if want_rev_diff:
+        import revision_diff as rev_diff_mod
+    if want_rev_diff and rev_diff_mod is not None and preamble_html:
+        new_scope_pages.append(
+            rev_diff_mod.ScopePageData(
+                scope="pre-cn",
+                page=0,
+                side="cn",
+                has_prev=False,
+                has_next=False,
+                blocks=rev_diff_mod.extract_scope_blocks_from_inner_html(
+                    preamble_html,
+                    scope="pre-cn",
+                    page=0,
+                    side="cn",
+                    base_dirs=[out_dir],
+                    extract_fig_key_fn=_extract_fig_key_from_md,
+                ),
+            )
+        )
 
     for rec in records:
         pno = rec["page"]
@@ -7221,6 +8065,42 @@ def build_html(
             else '<div class="left-img-box"><p class="empty-note">未提供原页图。</p></div>'
         )
         scope_prefix = f"p{pno}" if paged else f"sec{pno}"
+        if want_rev_diff and rev_diff_mod is not None:
+            if en_html and not rec["en_is_raw"]:
+                new_scope_pages.append(
+                    rev_diff_mod.ScopePageData(
+                        scope=f"{scope_prefix}-en",
+                        page=pno,
+                        side="en",
+                        has_prev=bool(rec["has_prev"]),
+                        has_next=bool(rec["has_next"]),
+                        blocks=rev_diff_mod.extract_scope_blocks_from_inner_html(
+                            en_html,
+                            scope=f"{scope_prefix}-en",
+                            page=pno,
+                            side="en",
+                            base_dirs=[out_dir],
+                            extract_fig_key_fn=_extract_fig_key_from_md,
+                        ),
+                    )
+                )
+            new_scope_pages.append(
+                rev_diff_mod.ScopePageData(
+                    scope=f"{scope_prefix}-cn",
+                    page=pno,
+                    side="cn",
+                    has_prev=bool(rec["has_prev"]),
+                    has_next=bool(rec["has_next"]),
+                    blocks=rev_diff_mod.extract_scope_blocks_from_inner_html(
+                        cn_body_html,
+                        scope=f"{scope_prefix}-cn",
+                        page=pno,
+                        side="cn",
+                        base_dirs=[out_dir],
+                        extract_fig_key_fn=_extract_fig_key_from_md,
+                    ),
+                )
+            )
         left_text_html = (
             f'<div class="left-text-box pane-content" data-ann-scope="{scope_prefix}-en" '
             f'data-ann-page="{pno}" data-ann-side="en">{en_html}</div>'
@@ -7376,6 +8256,28 @@ def build_html(
     next_nav_label = "下一页 ›" if paged else "下一节 ›"
     select_aria_label = "页面跳转" if paged else "章节跳转"
 
+    rev_diff_payload: dict | None = None
+    rev_diff_script_html = ""
+    if want_rev_diff and rev_diff_mod is not None:
+        rev_diff_payload = rev_diff_mod.compute_revision_diff(
+            new_scope_pages,
+            prev_path=prev_path,
+            prev_annotations_path=prev_annotations_path,
+            render_mod=sys.modules[__name__],
+            title=title,
+        )
+        rev_diff_json = (
+            json.dumps(rev_diff_payload, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        )
+        rev_diff_script_html = (
+            f'\n  <script id="pts-revision-diff" type="application/json">{rev_diff_json}</script>'
+        )
+
     doc_id, series_id, content_hash = _compute_doc_id(
         text, title=title, source_pdf=source_pdf, stage=stage
     )
@@ -7472,6 +8374,12 @@ def build_html(
       </div>
       <div class="toolbar-controls">
         <button type="button" class="btn" id="btn-toc">目录</button>
+        <div class="btn-group rev-ctrl-group hidden-ctrl" id="rev-ctrl-group" role="group" aria-label="上轮修改位置标记">
+          <button type="button" class="btn active" id="btn-rev-toggle" title="点击隐藏上一次修改位置标记">上轮修改 <span class="rev-count-badge" id="rev-count">0</span></button>
+          <button type="button" class="btn" id="btn-rev-prev" title="跳到上一处修改">‹</button>
+          <span class="rev-nav-pos" id="rev-nav-pos"></span>
+          <button type="button" class="btn" id="btn-rev-next" title="跳到下一处修改">›</button>
+        </div>
         <button type="button" class="btn" id="btn-doc-comment" title="添加或查看全文宏观修改意见">📝 全文总评 <span class="ann-count-badge" id="doc-gc-count" style="display:none">0</span></button>
         <button type="button" class="btn" id="btn-ann">标注 <span class="ann-count-badge" id="ann-count">0</span></button>
         <div class="btn-group" role="group" aria-label="字号调节">
@@ -7589,6 +8497,7 @@ def build_html(
     </div>
   </div>
   <div class="ann-tooltip" id="ann-tooltip" role="tooltip"></div>
+  <div class="rev-tooltip" id="rev-tooltip" role="tooltip"></div>
 
   <div class="gc-backdrop" id="gc-backdrop" role="dialog" aria-modal="true" aria-label="宏观总评">
     <div class="gc-modal" id="gc-modal">
@@ -7614,7 +8523,7 @@ def build_html(
     </div>
   </div>
 
-  <script>{JS_TEMPLATE}</script>
+  <script>{JS_TEMPLATE}</script>{rev_diff_script_html}
   <script id="reader-config" type="application/json">{config_json}</script>
   <script id="pts-saved-annotations" type="application/json">{{"version":2,"savedAt":0,"annotations":[],"generalComments":[]}}</script>
 </body>
@@ -7648,6 +8557,17 @@ def build_html(
         "total_en_words": total_en_words,
         "total_cn_chars": total_cn_chars,
         "page_stats": page_stats,
+        "revision_diff": (
+            {
+                "enabled": True,
+                "has_changes": bool(rev_diff_payload["hasChanges"]),
+                "prev_label": rev_diff_payload["prevLabel"],
+                "has_prev_annotations": bool(rev_diff_payload["hasPrevAnnotations"]),
+                "summary": dict(rev_diff_payload["summary"]),
+            }
+            if rev_diff_payload is not None
+            else {"enabled": False}
+        ),
     }
 
 
@@ -7692,6 +8612,8 @@ def main() -> None:
     ap.add_argument("--pages-img-dir", default=None, help="整页对照图目录（含 pageNN.png）")
     ap.add_argument("--structure", default=None, help="结构.json 路径")
     ap.add_argument("--raw-pages-dir", default=None, help="逐页文本目录（含 第NN页.txt）")
+    ap.add_argument("--prev", default=None, help="上一版双语对照 HTML、合并译文 Markdown 或译文块目录（启用上轮修改位置标记）")
+    ap.add_argument("--prev-annotations", default=None, help="可选：上一轮 annotations.json 或 *_已标注.html（仅对未变动处标极简位置锚点，不导入旧批注正文）")
     ap.add_argument("--mode", choices=list(VALID_MODES), default="bilingual")
     ap.add_argument("--embed", action="store_true", help="将整页图与插图以 base64 内嵌单文件 HTML")
     ap.add_argument("--theme", choices=list(VALID_THEMES), default="light")
@@ -7708,22 +8630,37 @@ def main() -> None:
         print(f"输入错误：{exc}")
         sys.exit(2)
 
-    result = build_html(
-        merged_md,
-        Path(args.out),
-        title=args.title,
-        doi=args.doi,
-        source_pdf=args.source_pdf,
-        source_md=args.source_md,
-        stage=args.stage,
-        section_map=args.section_map,
-        pages_img_dir=Path(args.pages_img_dir) if args.pages_img_dir else None,
-        structure_path=Path(args.structure) if args.structure else None,
-        raw_pages_dir=Path(args.raw_pages_dir) if args.raw_pages_dir else None,
-        mode=args.mode,
-        embed=args.embed,
-        theme=args.theme,
-    )
+    rev_exc_types: tuple[type[BaseException], ...] = ()
+    if (args.prev and args.prev.strip()) or (args.prev_annotations and args.prev_annotations.strip()):
+        from revision_diff import RevisionDiffError
+        rev_exc_types = (RevisionDiffError,)
+
+    try:
+        result = build_html(
+            merged_md,
+            Path(args.out),
+            title=args.title,
+            doi=args.doi,
+            source_pdf=args.source_pdf,
+            source_md=args.source_md,
+            stage=args.stage,
+            section_map=args.section_map,
+            pages_img_dir=Path(args.pages_img_dir) if args.pages_img_dir else None,
+            structure_path=Path(args.structure) if args.structure else None,
+            raw_pages_dir=Path(args.raw_pages_dir) if args.raw_pages_dir else None,
+            prev_path=Path(args.prev.strip()) if (args.prev and args.prev.strip()) else None,
+            prev_annotations_path=(
+                Path(args.prev_annotations.strip())
+                if (args.prev_annotations and args.prev_annotations.strip())
+                else None
+            ),
+            mode=args.mode,
+            embed=args.embed,
+            theme=args.theme,
+        )
+    except rev_exc_types as exc:
+        print(f"对照输入错误：{exc}")
+        sys.exit(2)
 
     print(
         f"html={result['html_file']} paged={result['paged']} doc_id={result['doc_id']} "
@@ -7735,6 +8672,17 @@ def main() -> None:
         f"missing_page_images={result['missing_page_images']} "
         f"broken_links={len(result['html_broken_links'])}"
     )
+    rd = result.get("revision_diff") or {}
+    if rd.get("enabled"):
+        s = rd.get("summary") or {}
+        print(
+            f"revision_diff(has_changes={rd.get('has_changes')} "
+            f"changed_pages={len(s.get('changedPages') or [])} "
+            f"cn_spans={s.get('cnSpans', 0)} en_spans={s.get('enSpans', 0)} "
+            f"deletions={s.get('deletions', 0)} figs={s.get('updatedFigures', 0)} "
+            f"tables={s.get('updatedTables', 0)} math={s.get('updatedMath', 0)} "
+            f"fallback_anchors={s.get('fallbackAnchors', 0)})"
+        )
 
 
 if __name__ == "__main__":
